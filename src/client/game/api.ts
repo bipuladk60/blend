@@ -1,0 +1,21 @@
+import type { CommentResponse, SolveRequest, SolveResponse, StateResponse } from '../../shared/api';
+
+function errorMessage(e: unknown, status: number): string {
+  return typeof e === 'object' && e !== null && 'message' in e && typeof e.message === 'string' ? e.message : `HTTP ${status}`;
+}
+
+async function call<T>(path: string, init?: RequestInit): Promise<T> {
+  const res = await fetch(path, { ...init, headers: { 'content-type': 'application/json', ...init?.headers } });
+  if (!res.ok) {
+    const e: unknown = await res.json().catch(() => null);
+    throw new Error(errorMessage(e, res.status));
+  }
+  const body: T = await res.json();
+  return body;
+}
+
+export const api = {
+  state: () => call<StateResponse>('/api/state'),
+  solve: (req: SolveRequest) => call<SolveResponse>('/api/solve', { method: 'POST', body: JSON.stringify(req) }),
+  comment: (day: number) => call<CommentResponse>('/api/comment', { method: 'POST', body: JSON.stringify({ day }) }),
+};

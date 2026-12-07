@@ -15,7 +15,8 @@
     "test:types": "tsc --build",
     "test:unit": "vitest run --passWithNoTests",
     "check": "npm run test:types && npm run lint && npm run test:unit && npm run build",
-    "vault": "tsx scripts/generate-vault.ts"
+    "vault": "tsx scripts/generate-vault.ts",
+    "harness": "tsx scripts/dev-server.ts"
   },
   "engines": {
     "node": ">=24.0.0"
