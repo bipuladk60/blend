@@ -105,7 +105,7 @@ export function createStage(canvas: HTMLCanvasElement, tier: Tier): Stage {
       // A region narrower than the screen (beside a docked sheet) needs a looser margin: the tray's near edge
       // flares wider in perspective. A full-width region (between HUD rows, or above a sheet) already excludes the chrome.
       const docked = fx < 0.99;
-      const mx = docked ? 0.8 : 0.96;
+      const mx = docked ? 0.8 : 0.92;
       const my = docked ? 0.78 : region ? 0.94 : 0.8;
       const distX = (spanX / 2) / Math.tan(hfov / 2) / (mx * fx);
       const distZ = (projZ / 2) / Math.tan(vfov / 2) / (my * fy);

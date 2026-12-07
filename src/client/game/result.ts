@@ -64,7 +64,7 @@ export function showResult(root: HTMLElement, r: ResultInput, h: ResultHandlers)
         ${
           r.loggedIn
             ? r.commented
-              ? `<button class="btn primary done" disabled>Already in the comments</button>`
+              ? `<button class="btn ghost" disabled>✓ Already in the comments</button>`
               : `<button class="btn primary" data-comment>Comment my result</button>`
             : `<p class="res-note">Log in to Reddit to save your streak and share your result.</p>`
         }
@@ -104,10 +104,14 @@ export function showResult(root: HTMLElement, r: ResultInput, h: ResultHandlers)
   else {
     tl.fromTo(sheet, { y: 80, opacity: 0, scale: 0.97 }, { y: 0, opacity: 1, scale: 1, duration: 0.6, ease: 'expo.out' }, 0.3);
     tl.from(root.querySelectorAll('.chip'), { scale: 0, duration: 0.5, stagger: 0.07, ease: 'back.out(3)' }, 0.5);
-    tl.from(root.querySelectorAll('.res-head h2, .res-sub, .stat, .res-board, .res-actions > *, .res-next'), { y: 14, opacity: 0, duration: 0.5, stagger: 0.05, ease: 'power3.out' }, 0.45);
+    tl.from(root.querySelectorAll('.res-head h2, .res-sub, .stat, .res-board, .res-actions > *, .res-next'), { y: 14, opacity: 0, duration: 0.5, stagger: 0.05, ease: 'power3.out' }, 0.35);
   }
   root.querySelectorAll<HTMLElement>('[data-count]').forEach((el) => {
     const end = Number(el.dataset.count ?? 0);
+    if (calm || r.reopened) {
+      el.textContent = String(end);
+      return;
+    }
     const o = { v: calm || r.reopened ? end : 0 };
     tl.to(o, { v: end, duration: 0.8, ease: 'power2.out', onUpdate: () => (el.textContent = String(Math.round(o.v))) }, 0.6);
   });

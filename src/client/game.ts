@@ -190,12 +190,12 @@ attachInput(canvas, {
 
 /** Ease the board into `to` (a viewport region, or null for the whole screen). */
 let region: Region | null = null;
-function frameBoard(to: Region | null) {
+function frameBoard(to: Region | null, instant = false) {
   const full = playRegion;
   const from = region ?? full();
   const target = to ?? full();
   region = to;
-  if (reducedMotion()) {
+  if (instant || reducedMotion()) {
     stage.setRegion(to ?? playRegion());
     markDirty();
     return;
@@ -230,7 +230,7 @@ function regionBesideSheet(): Region | null {
   const w = canvas.clientWidth;
   const h = canvas.clientHeight;
   if (DOCKED.matches) return { left: 0, top: 0, right: sheet.offsetLeft - 16, bottom: h };
-  return { left: 0, top: 8, right: w, bottom: Math.max(h * 0.18, sheet.offsetTop - 8) };
+  return { left: 0, top: 8, right: w, bottom: Math.max(h * 0.18, sheet.offsetTop - 12) };
 }
 
 function openResult(st: StateResponse, r: SolveResponse, fills: Color[], practice: boolean, reopened = false) {
@@ -260,7 +260,7 @@ function openResult(st: StateResponse, r: SolveResponse, fills: Color[], practic
       },
     },
   );
-  frameBoard(regionBesideSheet());
+  frameBoard(regionBesideSheet(), reopened);
 }
 
 /** A solved day reopens on the player's recorded result; `replay` starts a practice board instead. */

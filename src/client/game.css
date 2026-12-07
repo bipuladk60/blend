@@ -426,12 +426,24 @@ svg {
   font-variant-numeric: tabular-nums;
 }
 @media (max-height: 700px) {
-  .top li:nth-child(n + 4) {
+  .top li:nth-child(n + 3) {
     display: none;
   }
   .sheet {
-    gap: 12px;
-    padding-top: 18px;
+    gap: 10px;
+    padding: 16px 18px 14px;
+  }
+  .res-head h2 {
+    font-size: 28px;
+  }
+  .res-sub {
+    display: none;
+  }
+  .stat b {
+    font-size: 24px;
+  }
+  .btn {
+    min-height: 46px;
   }
 }
 .stat b span {
