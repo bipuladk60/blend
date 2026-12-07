@@ -5,6 +5,7 @@ import type { Board } from './board';
 import { choreograph, MERGE_MS } from './choreo';
 import type { BlobRenderer } from './controller';
 import { PAINT } from './palette';
+import type { BlobSample } from './liquid';
 import type { Stage } from './stage';
 
 export const BLOB_R = 0.37;
@@ -28,14 +29,18 @@ type View = {
   sy: number;
   size: number;
   color: THREE.Color;
+  gloss: number;
 };
 
 const DIR_VEC: Record<Dir, [number, number]> = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
 
-export function createMeshBlobs(stage: Stage, board: () => Board, anim: Animator, fx: BlobFx = {}): BlobRenderer & { update(): void; dispose(): void } {
+export type MeshBlobs = BlobRenderer & { update(): void; dispose(): void; samples(): BlobSample[]; setVisible(v: boolean): void };
+
+export function createMeshBlobs(stage: Stage, board: () => Board, anim: Animator, fx: BlobFx = {}): MeshBlobs {
   const geo = new THREE.SphereGeometry(BLOB_R, 48, 32);
   const views = new Map<number, View>();
   const tmp = new THREE.Vector3();
+  let visible = true;
 
   const makeView = (id: number, color: Color, x: number, y: number): View => {
     const mat = new THREE.MeshPhysicalMaterial({
@@ -48,8 +53,10 @@ export function createMeshBlobs(stage: Stage, board: () => Board, anim: Animator
     });
     const mesh = new THREE.Mesh(geo, mat);
     mesh.castShadow = true;
+    mat.colorWrite = visible;
+    mat.depthWrite = visible;
     stage.scene.add(mesh);
-    const v: View = { id, mesh, mat, pos: stage.cellToWorld(x, y), sx: 1, sz: 1, sy: 1, size: 1, color: new THREE.Color(PAINT[color]) };
+    const v: View = { id, mesh, mat, pos: stage.cellToWorld(x, y), sx: 1, sz: 1, sy: 1, size: 1, color: new THREE.Color(PAINT[color]), gloss: color === 'M' ? 0.25 : 1 };
     views.set(id, v);
     return v;
   };
@@ -65,6 +72,7 @@ export function createMeshBlobs(stage: Stage, board: () => Board, anim: Animator
     v.color.copy(from ? from.clone().lerp(target, t) : target);
     v.mat.color.copy(v.color);
     v.mat.roughness = c === 'M' ? 0.6 : 0.32;
+    v.gloss = c === 'M' ? 0.25 : 1;
     v.mat.clearcoat = c === 'M' ? 0.2 : 1;
   };
 
@@ -236,9 +244,27 @@ export function createMeshBlobs(stage: Stage, board: () => Board, anim: Animator
     }
   };
 
+  const samples = (): BlobSample[] =>
+    [...views.values()].map((v) => ({
+      center: v.mesh.position.clone(),
+      radii: v.mesh.scale.clone().multiplyScalar(BLOB_R),
+      color: v.color,
+      gloss: v.gloss,
+    }));
+
+  const setVisible = (on: boolean) => {
+    visible = on;
+    for (const v of views.values()) {
+      v.mat.colorWrite = on;
+      v.mat.depthWrite = on;
+    }
+  };
+
   return {
     reset,
     play,
+    samples,
+    setVisible,
     fastForward: () => anim.finishAll(),
     blocked,
     update,

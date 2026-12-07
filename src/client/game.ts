@@ -8,6 +8,7 @@ import { createAnimator } from './game/anim';
 import { api } from './game/api';
 import { buildBoard, type Board } from './game/board';
 import { createMeshBlobs } from './game/blobs-mesh';
+import { createLiquid, type Liquid } from './game/liquid';
 import { createController, type Controller } from './game/controller';
 import { createHud } from './game/hud';
 import { attachInput } from './game/input';
@@ -39,6 +40,20 @@ const blobs = createMeshBlobs(stage, () => {
   return board;
 }, anim);
 
+let liquid: Liquid | null = null;
+function applyTier(t: Tier) {
+  if (t === 'low') {
+    liquid?.dispose();
+    liquid = null;
+    blobs.setVisible(true);
+  } else {
+    liquid ??= createLiquid(stage, 48);
+    liquid.setSteps(t === 'high' ? 48 : 30);
+    blobs.setVisible(false);
+  }
+}
+applyTier(stage.tier);
+
 let muted = false;
 let controller: Controller | null = null;
 let state: StateResponse | null = null;
@@ -56,6 +71,7 @@ function load(p: Puzzle, onSolved: (actions: Action[], moves: number) => void) {
   board?.dispose();
   const s = parsePuzzle(p);
   stage.fit(s.w, s.h);
+  liquid?.fit(s.w, s.h);
   board = buildBoard(stage, s);
   blobs.reset(s);
   hud.setPar(p.par);
@@ -102,6 +118,7 @@ stage.renderer.setAnimationLoop(() => {
   const dt = Math.min(100, timer.getDelta() * 1000);
   anim.tick(dt);
   blobs.update();
+  liquid?.update(blobs.samples());
   stage.renderer.render(stage.scene, stage.camera);
   if (!forcedTier) {
     frames.push(dt);
@@ -109,6 +126,7 @@ stage.renderer.setAnimationLoop(() => {
     const next = shouldDowngrade(frames, stage.tier);
     if (next) {
       stage.setTier(next);
+      applyTier(next);
       frames.length = 0;
     }
   }
