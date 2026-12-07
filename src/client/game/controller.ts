@@ -24,6 +24,8 @@ export type Controller = {
   readonly actions: Action[];
   readonly state: State;
   readonly solved: boolean;
+  /** True when there is a previous board to rewind to (false at the start and right after a restart). */
+  readonly canUndo: boolean;
 };
 
 export function createController(start: State, r: BlobRenderer, hooks: ControllerHooks): Controller {
@@ -100,6 +102,9 @@ export function createController(start: State, r: BlobRenderer, hooks: Controlle
     },
     get state() {
       return state;
+    },
+    get canUndo() {
+      return history.length > 0;
     },
     get solved() {
       return solved;

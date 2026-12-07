@@ -5,7 +5,8 @@ import type { Action } from '../shared/rules/replay';
 import type { SolveResponse, StateResponse } from '../shared/api';
 import type { Color, State } from '../shared/rules/types';
 import { applyMove } from '../shared/rules/move';
-import { reachability, stateKey } from '../shared/rules/solver';
+import { stateKey } from '../shared/rules/solver';
+import { createReach } from './game/reach';
 import { LESSON_SLIDE, WARMUP } from '../shared/vault';
 import { PAINT } from './game/palette';
 import { createAnimator, ease } from './game/anim';
@@ -116,11 +117,11 @@ function hintOnce(key: string, text: string, also?: () => void, ms = 2200) {
 }
 
 function undo() {
-  if (!controller || controller.moves === 0) return;
+  if (!controller?.canUndo) return;
   controller.undo();
   if (stuck) hud.hint(null);
   stuck = false;
-  hintOnce('undo', 'Undo rewinds, but every swipe counts', undefined, 3200);
+  if (inDaily) hintOnce('undo', 'Undo rewinds, but every swipe counts', undefined, 3200);
 }
 
 let liquid: Liquid | null = null;
@@ -161,9 +162,13 @@ function updateGoal() {
   hud.setGoal(st.cells.flatMap((c) => (c.kind === 'socket' ? [{ color: PAINT[c.color], filled: c.filled }] : [])));
 }
 
+let bootDone: () => void = () => {};
+const booted = new Promise<void>((r) => (bootDone = r));
 let stuck = false;
+let inDaily = false;
 let stuckTimer = 0;
 let lastTipAt = 0;
+const reach = createReach();
 const STUCK_TEXT = 'Dead end: no way to win from here. Undo!';
 /** Once the swipe's animation settles, say so if no sequence of swipes can fill every ring any more. */
 function checkStuck() {
@@ -175,17 +180,19 @@ function checkStuck() {
     }
     const st = controller?.state;
     if (!st) return;
-    const verdict = reachability(st, 150_000);
-    if (verdict === 'stuck' && !stuck) {
-      stuck = true;
-      hud.hint(STUCK_TEXT, 0);
-      hud.pulseUndo();
-      haptic([30, 60, 30]);
-    } else if (verdict !== 'stuck' && stuck) {
-      stuck = false;
-      // Leave a teaching tip that was just shown (e.g. the undo tip) on screen.
-      if (performance.now() - lastTipAt > 400) hud.hint(null);
-    }
+    void reach.check(st).then((verdict) => {
+      if (controller?.state !== st) return; // the board moved on; a newer check will answer
+      if (verdict === 'stuck' && !stuck) {
+        stuck = true;
+        hud.hint(STUCK_TEXT, 0);
+        hud.pulseUndo();
+        haptic([30, 60, 30]);
+      } else if (verdict !== 'stuck' && stuck) {
+        stuck = false;
+        // Leave a teaching tip that was just shown (e.g. the undo tip) on screen.
+        if (performance.now() - lastTipAt > 400) hud.hint(null);
+      }
+    });
   };
   stuckTimer = window.setTimeout(run, 80);
 }
@@ -220,6 +227,7 @@ function load(p: Puzzle, onSolved: (actions: Action[], moves: number) => void, o
   dropsThisPuzzle = 0;
   stuck = false;
   const watchStuck = !onMove;
+  inDaily = watchStuck;
   controller = createController(s, blobs, {
     onSolved,
     onChange: (m) => {
@@ -292,7 +300,8 @@ function playRegion(): Region {
   const score = hudRoot.querySelector('.hud-score')?.getBoundingClientRect();
   const bottom = hudRoot.querySelector('.hud-bottom')?.getBoundingClientRect();
   const top = score && score.height > 0 ? score.bottom + 8 : 0;
-  const low = bottom && bottom.height > 0 ? bottom.top - 8 : h;
+  // Keep a hint's height free above the buttons so tips never sit on the tray's front rim.
+  const low = bottom && bottom.height > 0 ? bottom.top - 8 - (DOCKED.matches ? 60 : 0) : h;
   return low - top > h * 0.4 ? { left: 0, top, right: w, bottom: low } : { left: 0, top: 0, right: w, bottom: h };
 }
 
@@ -354,7 +363,7 @@ function playDaily(st: StateResponse, replay = false) {
   });
   if (first == null || replay) {
     const rings = st.puzzle.rows.join('').replace(/[^rybogp]/g, '').length;
-    hintOnce('par', `Fill all ${rings} rings. Par ${st.puzzle.par} = fewest swipes possible`, undefined, 4500);
+    void booted.then(() => hintOnce('par', `Fill all ${rings} rings. Par ${st.puzzle.par} = fewest swipes possible`, undefined, 4500));
   }
   if (first != null && !replay) {
     const recorded: SolveResponse = {
@@ -546,6 +555,7 @@ Promise.all([api.state(), loadProps()])
     else playDaily(st);
     await benchmark();
     boot.classList.add('gone');
+    window.setTimeout(bootDone, 350);
   })
   .catch((e: unknown) => {
     boot.textContent = e instanceof Error ? e.message : 'Could not load';
