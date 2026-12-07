@@ -1,7 +1,7 @@
 import { Hono } from 'hono';
 import { context, reddit } from '@devvit/web/server';
 import type { CommentResponse, ErrorResponse } from '../../shared/api';
-import { claimComment, getState, releaseComment, resultComment, submitSolve, type Player } from '../core/game';
+import { claimComment, getState, markTutorialDone, releaseComment, resultComment, submitSolve, type Player } from '../core/game';
 
 export const api = new Hono();
 
@@ -30,6 +30,12 @@ api.post('/solve', async (c) => {
   const body: unknown = await c.req.json().catch(() => null);
   const r = await submitSolve(await currentPlayer(), body, Date.now());
   return 'status' in r ? c.json(r, 400) : c.json(r);
+});
+
+api.post('/tutorial-done', async (c) => {
+  const { userId } = context;
+  if (userId) await markTutorialDone(userId);
+  return c.json({ ok: true });
 });
 
 api.post('/comment', async (c) => {

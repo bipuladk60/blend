@@ -564,6 +564,7 @@ const SKIPPABLE_FROM = 2;
 function playWarmup(then: () => void, i = 0) {
   const lesson = LESSONS[i];
   const finish = () => {
+    void api.tutorialDone().catch(() => {});
     hud.showSkip(null);
     hud.ghost(null);
     hud.hint(null);

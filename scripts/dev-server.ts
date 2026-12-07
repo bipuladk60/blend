@@ -41,7 +41,6 @@ createServer((req, res) => {
   if (url.pathname === '/api/state') {
     const key = `${user}:${day}`;
     const first = fresh || (user !== 'anon' && !seen.has(user));
-    seen.add(user);
     const firstMoves = solves.get(key) ?? null;
     const body: StateResponse = {
       day,
@@ -77,6 +76,10 @@ createServer((req, res) => {
       return json(200, body);
     });
     return;
+  }
+  if (url.pathname === '/api/tutorial-done') {
+    seen.add(user);
+    return json(200, { ok: true });
   }
   if (url.pathname === '/api/comment') return json(200, { ok: true, commentId: 't1_dev', already: false });
 

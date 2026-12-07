@@ -70,11 +70,8 @@ const EMPTY_USER: UserDay = { firstMoves: null, bestMoves: null, rank: null, fil
 export async function getState(player: Player | null, postDay: number | null, now: number): Promise<StateResponse> {
   const today = dayNumber(now);
   const day = postDay != null && postDay >= 1 && postDay <= today ? postDay : today;
-  let firstTime = false;
-  if (player) {
-    const seen = await redis.hSetNX(keys.user(player.userId), 'seen', '1');
-    firstTime = seen === 1;
-  }
+  // The tutorial shows until the player finishes or skips it (markTutorialDone), so a reload mid-way resumes it.
+  const firstTime = player ? (await redis.hGet(keys.user(player.userId), 'seen')) !== '1' : false;
   const [user, streak, dayStats] = await Promise.all([
     player ? userDay(player.userId, day) : EMPTY_USER,
     player ? currentStreak(player.userId, today) : 0,
@@ -155,6 +152,10 @@ export async function resultComment(uid: string, day: number): Promise<string | 
   const first = num(h.firstMoves);
   if (first == null) return null;
   return commentText(day, first, puzzleForDay(day).par, parseFills(h.fills), num(h.hints) ?? 0);
+}
+
+export async function markTutorialDone(uid: string): Promise<void> {
+  await redis.hSet(keys.user(uid), { seen: '1' });
 }
 
 /** Reserve the one result comment a user may post per day. False if it was already taken. */

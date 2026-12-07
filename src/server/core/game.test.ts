@@ -2,7 +2,7 @@ import { expect } from 'vitest';
 import { parsePuzzle } from '../../shared/puzzle';
 import { puzzleForDay } from '../../shared/vault';
 import { test } from '../test';
-import { claimComment, commentText, getState, releaseComment, submitSolve } from './game';
+import { claimComment, commentText, getState, markTutorialDone, releaseComment, submitSolve } from './game';
 
 const at = (day: number, hour = 12) => Date.UTC(2026, 11, 6 + day, hour);
 const win = (day: number) => puzzleForDay(day).solution;
@@ -17,6 +17,9 @@ test('fresh state: first time, nothing solved', async () => {
   expect(s.user).toEqual({ firstMoves: null, bestMoves: null, rank: null, fills: [], commented: false, hints: 0 });
   expect(s.streak).toBe(0);
   expect(s.stats).toEqual({ solvedCount: 0, top: [] });
+  // A reload mid-tutorial keeps the tutorial; it ends only when the player finishes or skips it.
+  expect((await getState(userA, null, at(3))).firstTime).toBe(true);
+  await markTutorialDone(userA.userId);
   expect((await getState(userA, null, at(3))).firstTime).toBe(false);
 });
 
