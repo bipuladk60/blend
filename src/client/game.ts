@@ -119,9 +119,12 @@ function hintOnce(key: string, text: string, also?: () => void, ms = 2200) {
 function undo() {
   if (!controller?.canUndo) return;
   controller.undo();
-  if (stuck) hud.hint(null);
-  stuck = false;
-  if (inDaily) hintOnce('undo', 'Undo rewinds, but every swipe counts', undefined, 3200);
+  // The dead-end check answers next: it keeps or clears the warning, then shows the undo tip if the board is live.
+  if (inDaily) undoTipPending = true;
+  else if (stuck) {
+    hud.hint(null);
+    stuck = false;
+  }
 }
 
 let liquid: Liquid | null = null;
@@ -145,6 +148,7 @@ let state: StateResponse | null = null;
 const hud = createHud(hudRoot, {
   onUndo: undo,
   onRestart: () => {
+    undoTipPending = false;
     if (stuck) hud.hint(null);
     stuck = false;
     controller?.restart();
@@ -164,6 +168,7 @@ function updateGoal() {
 
 let bootDone: () => void = () => {};
 const booted = new Promise<void>((r) => (bootDone = r));
+let undoTipPending = false;
 let stuck = false;
 let inDaily = false;
 let stuckTimer = 0;
@@ -182,6 +187,9 @@ function checkStuck() {
     if (!st) return;
     void reach.check(st).then((verdict) => {
       if (controller?.state !== st) return; // the board moved on; a newer check will answer
+      const tip = undoTipPending;
+      undoTipPending = false;
+      if (verdict === 'stuck' && stuck) return; // undid into another dead end: keep the warning, no second buzz
       if (verdict === 'stuck' && !stuck) {
         stuck = true;
         hud.hint(STUCK_TEXT, 0);
@@ -192,6 +200,7 @@ function checkStuck() {
         // Leave a teaching tip that was just shown (e.g. the undo tip) on screen.
         if (performance.now() - lastTipAt > 400) hud.hint(null);
       }
+      if (tip && verdict !== 'stuck') hintOnce('undo', 'Undo rewinds, but every swipe counts', undefined, 3200);
     });
   };
   stuckTimer = window.setTimeout(run, 80);
@@ -266,6 +275,7 @@ attachInput(canvas, {
   onDir: (d) => controller?.swipe(d),
   onUndo: undo,
   onRestart: () => {
+    undoTipPending = false;
     if (stuck) hud.hint(null);
     stuck = false;
     controller?.restart();

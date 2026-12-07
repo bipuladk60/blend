@@ -25,7 +25,8 @@ export function createReach(): { check(state: State): Promise<Reachability> } {
           pending = null;
         }
       };
-      w.onerror = () => {
+      w.onerror = (e) => {
+        console.warn('[blend] dead-end worker failed; warnings disabled', e.message);
         busy = false;
         pending?.resolve('unknown');
         pending = null;
