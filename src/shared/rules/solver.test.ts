@@ -1,0 +1,55 @@
+import fc from 'fast-check';
+import { describe, expect, test } from 'vitest';
+import { applyMove, isSolved } from './move';
+import { solve } from './solver';
+import { board } from './test-board';
+import { DIRS, type Dir, type State } from './types';
+
+const run = (s: State, dirs: Dir[]) => dirs.reduce((acc, d) => applyMove(acc, d).state, s);
+
+/** Is there any solution of exactly `depth` moves or fewer? (brute force, tiny boards only) */
+function solvableWithin(s: State, depth: number): boolean {
+  if (isSolved(s)) return true;
+  if (depth === 0) return false;
+  return DIRS.some((d) => {
+    const r = applyMove(s, d);
+    return r.changed && solvableWithin(r.state, depth - 1);
+  });
+}
+
+describe('solve', () => {
+  test('one move', () => {
+    expect(solve(board(['R.r']), 10)).toEqual(['right']);
+  });
+
+  test('already-solved boards need no moves', () => {
+    expect(solve(board(['*.']), 10)).toEqual([]);
+  });
+
+  test('finds a two-move solution', () => {
+    // R must go down then right to reach r.
+    const sol = solve(board(['R#.', '..r']), 10);
+    expect(sol).toEqual(['down', 'right']);
+  });
+
+  test('returns null when unsolvable', () => {
+    expect(solve(board(['r#R']), 10)).toBeNull();
+  });
+
+  test('solutions are valid and shortest (property)', () => {
+    const glyph = fc.constantFrom('.', '.', '.', '#', 'R', 'Y', 'B', 'r', 'y', 'b', 'o', 'g', 'p');
+    const boards = fc
+      .tuple(fc.integer({ min: 2, max: 4 }), fc.integer({ min: 2, max: 4 }))
+      .chain(([w, h]) => fc.array(fc.array(glyph, { minLength: w, maxLength: w }).map((r) => r.join('')), { minLength: h, maxLength: h }));
+    fc.assert(
+      fc.property(boards, (rows) => {
+        const s = board(rows);
+        const sol = solve(s, 6, 50_000);
+        if (sol === null) return;
+        expect(isSolved(run(s, sol))).toBe(true);
+        if (sol.length > 0) expect(solvableWithin(s, sol.length - 1)).toBe(false);
+      }),
+      { numRuns: 300 },
+    );
+  });
+});
