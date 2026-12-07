@@ -1,0 +1,9 @@
+const P = 'blend:v1';
+export const keys = {
+  leaderboard: (day: number) => `${P}:day:${day}:lb`,
+  solvedCount: (day: number) => `${P}:day:${day}:solved`,
+  userDay: (uid: string, day: number) => `${P}:user:${uid}:day:${day}`,
+  user: (uid: string) => `${P}:user:${uid}`,
+  names: () => `${P}:names`,
+  postForDay: () => `${P}:posts`,
+};

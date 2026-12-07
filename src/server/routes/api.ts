@@ -1,93 +1,49 @@
 import { Hono } from 'hono';
-import { context, redis, reddit } from '@devvit/web/server';
-import type {
-  DecrementResponse,
-  IncrementResponse,
-  InitResponse,
-} from '../../shared/api';
-
-type ErrorResponse = {
-  status: 'error';
-  message: string;
-};
+import { context, reddit } from '@devvit/web/server';
+import type { CommentResponse, ErrorResponse } from '../../shared/api';
+import { getState, resultComment, submitSolve, type Player } from '../core/game';
 
 export const api = new Hono();
 
-api.get('/init', async (c) => {
-  const { postId } = context;
+async function currentPlayer(): Promise<Player | null> {
+  const { userId } = context;
+  if (!userId) return null;
+  const username = (await reddit.getCurrentUsername()) ?? 'someone';
+  return { userId, username };
+}
 
-  if (!postId) {
-    console.error('API Init Error: postId not found in devvit context');
-    return c.json<ErrorResponse>(
-      {
-        status: 'error',
-        message: 'postId is required but missing from context',
-      },
-      400
-    );
-  }
+function postDay(): number | null {
+  const d = context.postData?.day;
+  return typeof d === 'number' && Number.isInteger(d) ? d : null;
+}
 
+api.get('/state', async (c) => {
   try {
-    const [count, username] = await Promise.all([
-      redis.get('count'),
-      reddit.getCurrentUsername(),
-    ]);
-
-    return c.json<InitResponse>({
-      type: 'init',
-      postId: postId,
-      count: count ? parseInt(count) : 0,
-      username: username ?? 'anonymous',
-    });
+    return c.json(await getState(await currentPlayer(), postDay(), Date.now()));
   } catch (error) {
-    console.error(`API Init Error for post ${postId}:`, error);
-    let errorMessage = 'Unknown error during initialization';
-    if (error instanceof Error) {
-      errorMessage = `Initialization failed: ${error.message}`;
-    }
-    return c.json<ErrorResponse>(
-      { status: 'error', message: errorMessage },
-      400
-    );
+    console.error('state failed', error);
+    return c.json<ErrorResponse>({ status: 'error', message: 'Could not load today’s puzzle' }, 500);
   }
 });
 
-api.post('/increment', async (c) => {
-  const { postId } = context;
-  if (!postId) {
-    return c.json<ErrorResponse>(
-      {
-        status: 'error',
-        message: 'postId is required',
-      },
-      400
-    );
-  }
-
-  const count = await redis.incrBy('count', 1);
-  return c.json<IncrementResponse>({
-    count,
-    postId,
-    type: 'increment',
-  });
+api.post('/solve', async (c) => {
+  const body: unknown = await c.req.json().catch(() => null);
+  const r = await submitSolve(await currentPlayer(), body, Date.now());
+  return 'status' in r ? c.json(r, 400) : c.json(r);
 });
 
-api.post('/decrement', async (c) => {
-  const { postId } = context;
-  if (!postId) {
-    return c.json<ErrorResponse>(
-      {
-        status: 'error',
-        message: 'postId is required',
-      },
-      400
-    );
+api.post('/comment', async (c) => {
+  const { userId, postId } = context;
+  const body: unknown = await c.req.json().catch(() => null);
+  const day = typeof body === 'object' && body !== null && 'day' in body && typeof body.day === 'number' ? body.day : null;
+  if (!userId || !postId || day == null) return c.json<ErrorResponse>({ status: 'error', message: 'Log in to comment' }, 400);
+  const text = await resultComment(userId, day);
+  if (!text) return c.json<ErrorResponse>({ status: 'error', message: 'Solve it first' }, 400);
+  try {
+    const comment = await reddit.submitComment({ id: postId, text, runAs: 'USER' });
+    return c.json<CommentResponse>({ ok: true, commentId: comment.id });
+  } catch (error) {
+    console.error('comment failed', error);
+    return c.json<ErrorResponse>({ status: 'error', message: 'Could not post the comment' }, 500);
   }
-
-  const count = await redis.incrBy('count', -1);
-  return c.json<DecrementResponse>({
-    count,
-    postId,
-    type: 'decrement',
-  });
 });
