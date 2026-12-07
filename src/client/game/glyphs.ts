@@ -4,7 +4,7 @@ import { PAINT } from './palette';
 
 const cache = new Map<Color, THREE.CanvasTexture>();
 
-/** The floor of an empty ring: a flat disc of the color that fills it, so the target reads at a glance. */
+/** The floor of an empty ring: a pale disc of the color that fills it, so the target reads at a glance. */
 export function glyphTexture(color: Color): THREE.CanvasTexture {
   const hit = cache.get(color);
   if (hit) return hit;
@@ -13,10 +13,16 @@ export function glyphTexture(color: Color): THREE.CanvasTexture {
   canvas.width = canvas.height = n;
   const ctx = canvas.getContext('2d');
   if (ctx) {
-    ctx.fillStyle = PAINT[color];
+    // Empty reads as empty: a pale tint of the target (about 40% color over cream). A filled ring is the
+    // saturated, glossy paint itself.
     ctx.beginPath();
     ctx.arc(n / 2, n / 2, n * 0.47, 0, Math.PI * 2);
+    ctx.fillStyle = '#efe7dc';
     ctx.fill();
+    ctx.globalAlpha = 0.42;
+    ctx.fillStyle = PAINT[color];
+    ctx.fill();
+    ctx.globalAlpha = 1;
     // A soft inner shade so the disc sits inside the well instead of floating on it.
     const g = ctx.createRadialGradient(n / 2, n * 0.4, n * 0.1, n / 2, n / 2, n * 0.47);
     g.addColorStop(0, 'rgba(255,255,255,0.18)');

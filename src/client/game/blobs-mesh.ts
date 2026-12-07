@@ -21,6 +21,8 @@ export type BlobFx = {
 
 type View = {
   id: number;
+  /** Bumped by every color change; an older color tween stops when a newer change starts. */
+  colorGen: number;
   mesh: THREE.Mesh;
   mat: THREE.MeshPhysicalMaterial;
   pos: THREE.Vector3;
@@ -64,7 +66,7 @@ export function createMeshBlobs(stage: Stage, board: () => Board, anim: Animator
     mat.colorWrite = visible;
     mat.depthWrite = visible;
     stage.scene.add(mesh);
-    const v: View = { id, mesh, mat, pos: stage.cellToWorld(x, y), sx: 1, sz: 1, sy: 1, size: 1, color: new THREE.Color(PAINT[color]), gloss: color === 'M' ? 0.25 : 1 };
+    const v: View = { id, colorGen: 0, mesh, mat, pos: stage.cellToWorld(x, y), sx: 1, sz: 1, sy: 1, size: 1, color: new THREE.Color(PAINT[color]), gloss: color === 'M' ? 0.25 : 1 };
     views.set(id, v);
     return v;
   };
@@ -119,6 +121,7 @@ export function createMeshBlobs(stage: Stage, board: () => Board, anim: Animator
       const v = views.get(b.id) ?? makeView(b.id, b.color, b.x, b.y);
       stage.cellToWorld(b.x, b.y, v.pos);
       v.sx = v.sy = v.sz = v.size = 1;
+      v.colorGen++;
       setColor(v, b.color);
     }
   };
@@ -204,7 +207,14 @@ export function createMeshBlobs(stage: Stage, board: () => Board, anim: Animator
               if (!target) return doneOne();
               const fromColor = target.color.clone();
               fx.merge?.(target.pos.clone(), m.color);
-              anim.tween({ dur: 260, ease: ease.outCubic, update: (t) => setColor(target, m.color, t, fromColor) });
+              const gen = ++target.colorGen;
+              anim.tween({
+                dur: 260,
+                ease: ease.outCubic,
+                update: (t) => {
+                  if (gen === target.colorGen) setColor(target, m.color, t, fromColor);
+                },
+              });
               anim.tween({ dur: 560, ease: ease.linear, update: (t) => (target.size = 1 + ease.wobble(t) * 0.28) });
               if (m.thenDrop) {
                 anim.tween({

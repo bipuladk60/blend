@@ -3,7 +3,7 @@ import { PAR_BANDS, weekdayOf } from './day';
 import { parsePuzzle } from './puzzle';
 import { applyMove, isSolved } from './rules/move';
 import { solve } from './rules/solver';
-import { LESSONS, puzzleForDay, VAULT, WARMUP } from './vault';
+import { LESSON_MUD, LESSONS, puzzleForDay, VAULT, WARMUP } from './vault';
 import { analyse } from './rules/solver';
 import { DIRS } from './rules/types';
 
@@ -71,5 +71,12 @@ describe('vault', () => {
       });
       expect(dead.length).toBeGreaterThanOrEqual(2);
     }
+  });
+
+  test('the mud lesson: a wrong opening makes mud, and every mud opening is a dead end', () => {
+    const s = parsePuzzle(LESSON_MUD);
+    const mudOpenings = DIRS.map((d) => applyMove(s, d)).filter((r) => r.state.blobs.some((b) => b.color === 'M'));
+    expect(mudOpenings.length).toBeGreaterThanOrEqual(1);
+    for (const r of mudOpenings) expect(analyse(r.state, 500_000).verdict).toBe('stuck');
   });
 });

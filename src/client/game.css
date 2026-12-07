@@ -546,19 +546,43 @@ svg {
   border-radius: 24px;
   text-align: center;
   color: #fff;
-  background: rgba(29, 27, 34, 0.9);
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
+  background: rgba(29, 27, 34, 0.92);
   box-shadow: 0 18px 48px -16px rgba(29, 27, 34, 0.5);
   /* The board stays visible and the buttons stay live: this card never takes input. */
   pointer-events: none;
   opacity: 0;
   transform: translate(-50%, -50%) scale(0.85);
-  transition: opacity 0.25s ease, transform 0.35s cubic-bezier(0.2, 1.4, 0.4, 1);
+  transition: opacity 0.25s ease, transform 0.35s cubic-bezier(0.2, 1.4, 0.4, 1), top 0.45s cubic-bezier(0.3, 0, 0.2, 1), padding 0.45s, border-radius 0.45s;
 }
 .deadend.show {
   opacity: 1;
   transform: translate(-50%, -50%) scale(1);
+}
+.deadend .mini {
+  display: none;
+}
+/* After a moment the card tucks into a pill under the ring chips, clear of the board. */
+.deadend.docked {
+  top: var(--dock-top, 22%);
+  transform: translate(-50%, 0) scale(1);
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  max-width: none;
+  white-space: nowrap;
+  padding: 8px 16px;
+  border-radius: 999px;
+}
+.deadend.docked b {
+  font-size: 15px;
+}
+.deadend.docked .full {
+  display: none;
+}
+.deadend.docked .mini {
+  display: inline;
+  font-size: 15px;
+  opacity: 0.85;
 }
 .deadend b {
   font-size: 24px;

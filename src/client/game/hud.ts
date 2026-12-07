@@ -46,7 +46,8 @@ export function createHud(root: HTMLElement, h: { onUndo(): void; onRestart(): v
     <p class="hint" data-hint role="status"></p>
     <div class="deadend" data-deadend role="alert" aria-live="assertive">
       <b>Dead end</b>
-      <span>No way to fill every ring from here.<br />Undo or Restart.</span>
+      <span class="full">No way to fill every ring from here.<br />Undo or Restart.</span>
+      <span class="mini">· Undo or Restart</span>
     </div>
     <div class="ghost" data-ghost aria-hidden="true"><span></span></div>
     <footer class="hud-bottom">
@@ -82,6 +83,7 @@ export function createHud(root: HTMLElement, h: { onUndo(): void; onRestart(): v
   root.querySelectorAll('button').forEach((b) => b.addEventListener('pointerdown', (e) => e.stopPropagation()));
 
   let hintTimer = 0;
+  let deadTimer = 0;
   return {
     setMoves(n) {
       moves.textContent = String(n);
@@ -105,7 +107,17 @@ export function createHud(root: HTMLElement, h: { onUndo(): void; onRestart(): v
       if (text && ms > 0) hintTimer = window.setTimeout(() => hintEl.classList.remove('show'), ms);
     },
     deadEnd(on) {
-      deadEl.classList.toggle('show', on);
+      window.clearTimeout(deadTimer);
+      if (!on) {
+        deadEl.classList.remove('show', 'docked');
+        return;
+      }
+      if (deadEl.classList.contains('show')) return;
+      // Centered first so it is noticed, then it tucks under the ring chips so the whole board is visible
+      // while the player chooses between Undo and Restart.
+      deadEl.style.setProperty('--dock-top', `${Math.round(goal.getBoundingClientRect().bottom + 12)}px`);
+      deadEl.classList.add('show');
+      deadTimer = window.setTimeout(() => deadEl.classList.add('docked'), 1500);
     },
     pulseUndo() {
       this.pulse('undo');

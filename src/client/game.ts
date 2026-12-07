@@ -169,6 +169,8 @@ function updateGoal() {
 let bootDone: () => void = () => {};
 const booted = new Promise<void>((r) => (bootDone = r));
 let undoTipPending = false;
+/** A lesson's rule toast is showing and should go away on the first swipe. */
+let stickyTeach = false;
 let stuck = false;
 let inDaily = false;
 let stuckTimer = 0;
@@ -326,6 +328,7 @@ function load(p: Puzzle, onSolved: (actions: Action[], moves: number) => void, o
   hud.setMoves(0);
   dropsThisPuzzle = 0;
   stuck = false;
+  stickyTeach = false;
   hud.deadEnd(false);
   lastCheck = null;
   const watchStuck = !onMove;
@@ -338,6 +341,10 @@ function load(p: Puzzle, onSolved: (actions: Action[], moves: number) => void, o
       updateGoal();
       if (controller) onMove?.(controller.state);
       if (watchStuck && controller) {
+        if (stickyTeach) {
+          stickyTeach = false;
+          hud.hint(null);
+        }
         if (hud.ghosting()) {
           hud.ghost(null);
           if (!stuck) hud.hint(null);
@@ -524,7 +531,7 @@ function exitBoard(): Promise<void> {
 type Lesson = { puzzle: Puzzle; title: string; teach: string; done: string; hintAfter?: number };
 const LESSONS: Lesson[] = [
   { puzzle: LESSON_SLIDE, title: 'Lesson 1/5', teach: 'Swipe to slide paint into its ring', done: 'Every ring needs its own color' },
-  { puzzle: WARMUP, title: 'Lesson 2/5', teach: 'Collide red + yellow to make orange', done: 'Mixed!' },
+  { puzzle: WARMUP, title: 'Lesson 2/5', teach: 'Collide red + yellow to make orange', done: 'Also: yellow + blue = green, red + blue = purple' },
   {
     puzzle: LESSON_STONES,
     title: 'Lesson 3/5',
@@ -535,13 +542,13 @@ const LESSONS: Lesson[] = [
   {
     puzzle: LESSON_MUD,
     title: 'Lesson 4/5',
-    teach: 'Orange + any other color = mud. Mud fills nothing',
+    teach: 'Careful: a mixed color + any other color = mud. Mud fills nothing',
     done: 'Mix only what a ring needs',
     hintAfter: 15_000,
   },
   {
     puzzle: LESSON_MINI,
-    title: 'Warm-up 5/5',
+    title: 'Lesson 5/5',
     teach: 'A mini daily. Plan before you swipe',
     done: 'You’re ready. Here’s today’s puzzle!',
     hintAfter: 20_000,
@@ -582,7 +589,7 @@ function playWarmup(then: () => void, i = 0) {
     if (left) return;
     left = true;
     hud.ghost(null);
-    hud.hint(lesson.done, 1800);
+    hud.hint(lesson.done, 3200);
     void celebrate()
       .then(() => settleParticles(900))
       .then(() => exitBoard())
@@ -591,7 +598,9 @@ function playWarmup(then: () => void, i = 0) {
   if (lesson.hintAfter) {
     load(lesson.puzzle, solved, undefined, lesson.hintAfter);
     hud.setMode('warmup');
-    hud.hint(lesson.teach, 5000);
+    // The rule stays up until the first swipe.
+    hud.hint(lesson.teach, 0);
+    stickyTeach = true;
     return;
   }
   const start = parsePuzzle(lesson.puzzle);

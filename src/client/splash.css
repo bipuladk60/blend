@@ -132,7 +132,7 @@ body {
 }
 .c.socket {
   /* Ring with its target color as the floor, matching the 3D board. */
-  background: #ebe5dd radial-gradient(circle, color-mix(in srgb, var(--c) 78%, #000) 0 38%, var(--c) 40% 52%, transparent 54%);
+  background: #ebe5dd radial-gradient(circle, color-mix(in srgb, var(--c) 40%, #f3ede4) 0 30%, #f6f1ea 31% 38%, var(--c) 40% 52%, transparent 54%);
 }
 .blob {
   width: 78%;

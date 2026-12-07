@@ -58,12 +58,12 @@ export const LESSON_STONES: Puzzle = {
   solution: ['down', 'left', 'up'],
 };
 
-/** First-run lesson 4: a mixed color plus anything is mud. Two of the opening swipes are dead ends. */
+/** First-run lesson 4: a mixed color plus anything is mud. Swiping sideways first piles red, yellow and blue into mud (a dead end). */
 export const LESSON_MUD: Puzzle = {
   id: 'lesson-mud',
   w: 5,
   h: 5,
-  rows: ['.....', '..Y.b', '.....', '#.R.#', '.Bo..'],
+  rows: ['.....', '....o', 'Y.RB.', '#....', '...b.'],
   par: 4,
   solution: ['down', 'up', 'right', 'down'],
 };
