@@ -1,14 +1,18 @@
 import * as THREE from 'three';
 import type { Color } from '../../shared/rules/types';
+import { PAINT } from './palette';
 
-/** One shape per socket color so the game is playable without color perception. */
-export const GLYPH: Record<Color, string> = { R: 'triangle', Y: 'circle', B: 'square', O: 'diamond', G: 'plus', P: 'star', M: 'circle' };
+/** Primary shapes: a ring shows the shapes of the paint it needs, so it reads as a recipe and without color vision. */
+export const GLYPH: Record<'R' | 'Y' | 'B', string> = { R: 'triangle', Y: 'circle', B: 'square' };
+export const RECIPE: Record<Color, ('R' | 'Y' | 'B')[]> = { R: ['R'], Y: ['Y'], B: ['B'], O: ['R', 'Y'], G: ['Y', 'B'], P: ['R', 'B'], M: [] };
 
 const cache = new Map<Color, THREE.CanvasTexture>();
 
-function draw(ctx: CanvasRenderingContext2D, shape: string, n: number) {
+function draw(ctx: CanvasRenderingContext2D, shape: string, n: number, cx = n / 2, scale = 1) {
   const c = n / 2;
-  const r = n * 0.3;
+  const r = n * 0.3 * scale;
+  ctx.save();
+  ctx.translate(cx - c, 0);
   ctx.beginPath();
   if (shape === 'triangle') {
     for (let i = 0; i < 3; i++) {
@@ -35,6 +39,7 @@ function draw(ctx: CanvasRenderingContext2D, shape: string, n: number) {
   }
   ctx.closePath();
   ctx.fill();
+  ctx.restore();
 }
 
 export function glyphTexture(color: Color): THREE.CanvasTexture {
@@ -45,8 +50,12 @@ export function glyphTexture(color: Color): THREE.CanvasTexture {
   canvas.width = canvas.height = n;
   const ctx = canvas.getContext('2d');
   if (ctx) {
-    ctx.fillStyle = '#fff';
-    draw(ctx, GLYPH[color], n);
+    const parts = RECIPE[color];
+    parts.forEach((p, i) => {
+      ctx.fillStyle = PAINT[p];
+      const cx = parts.length === 1 ? n / 2 : n * (i === 0 ? 0.3 : 0.7);
+      draw(ctx, GLYPH[p], n, cx, parts.length === 1 ? 1 : 0.62);
+    });
   }
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;

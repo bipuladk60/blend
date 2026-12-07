@@ -1,110 +1,148 @@
 [
  {
   "id": "day1",
-  "w": 5,
-  "h": 5,
+  "w": 6,
+  "h": 6,
   "rows": [
-   "...Y.",
-   ".YRo.",
-   "#.###",
-   "y....",
-   "....."
+   ".g.Y..",
+   ".#...y",
+   ".#.#.#",
+   ".....B",
+   "##R...",
+   "BY.Bp#"
   ],
-  "par": 4,
+  "par": 11,
   "solution": [
    "down",
    "right",
    "left",
-   "up"
+   "up",
+   "right",
+   "up",
+   "right",
+   "down",
+   "left",
+   "up",
+   "left"
   ]
  },
  {
   "id": "day2",
-  "w": 5,
-  "h": 5,
+  "w": 6,
+  "h": 6,
   "rows": [
-   ".o...",
-   "#B...",
-   "..Y..",
-   "##gBR",
-   ".RYp."
+   "..BR#.",
+   "p...#.",
+   "#.o...",
+   "...R.R",
+   "#.#Yy.",
+   ".YRr.#"
   ],
-  "par": 6,
+  "par": 12,
   "solution": [
    "left",
    "down",
+   "up",
    "right",
    "up",
    "left",
-   "down"
-  ]
- },
- {
-  "id": "day3",
-  "w": 5,
-  "h": 5,
-  "rows": [
-   ".#.R.",
-   "..R.Y",
-   ".#Ro.",
-   "r.#..",
-   "y.Y.#"
-  ],
-  "par": 6,
-  "solution": [
    "down",
    "left",
-   "up",
-   "left",
+   "down",
+   "right",
    "down",
    "right"
   ]
  },
  {
-  "id": "day4",
+  "id": "day3",
   "w": 6,
   "h": 6,
   "rows": [
-   ".Y.#.Y",
-   "...R..",
-   "##.#R.",
-   "oy.#o.",
-   ".#....",
-   ".YY..."
+   "R...RB",
+   "Y.#..#",
+   "o.#B..",
+   "Y.R.p.",
+   "...#ob",
+   ".#..Y#"
   ],
-  "par": 7,
+  "par": 13,
   "solution": [
+   "down",
+   "up",
+   "down",
    "left",
+   "up",
+   "left",
+   "down",
+   "right",
+   "down",
+   "right",
+   "up",
+   "right",
+   "down"
+  ]
+ },
+ {
+  "id": "day4",
+  "w": 7,
+  "h": 7,
+  "rows": [
+   ".R.....",
+   "BgY..##",
+   "...R..Y",
+   "..Y.#.B",
+   "..p....",
+   "#....Y.",
+   "##y#.y."
+  ],
+  "par": 13,
+  "solution": [
+   "up",
    "down",
    "up",
    "right",
    "down",
    "left",
+   "down",
+   "right",
+   "up",
+   "left",
+   "down",
+   "right",
    "up"
   ]
  },
  {
   "id": "day5",
-  "w": 6,
-  "h": 6,
+  "w": 7,
+  "h": 7,
   "rows": [
-   "...YY.",
-   "..o..#",
-   ".#pR..",
-   "#.....",
-   "R..y.#",
-   ".B.Y#."
+   "....bp.",
+   ".R.#.#.",
+   "#...o..",
+   ".Y.Br#.",
+   "..B.##R",
+   "R....R.",
+   "..R.#.."
   ],
-  "par": 8,
+  "par": 15,
   "solution": [
    "up",
-   "down",
    "right",
-   "up",
    "left",
    "up",
    "right",
-   "up"
+   "up",
+   "right",
+   "up",
+   "left",
+   "down",
+   "right",
+   "down",
+   "right",
+   "up",
+   "right"
   ]
  },
  {
@@ -112,25 +150,33 @@
   "w": 7,
   "h": 7,
   "rows": [
-   "#.Y#...",
-   "......Y",
-   "..o...#",
-   "...Bb..",
-   "R.#..y#",
-   "....B..",
-   "......."
+   ".R..B.g",
+   "..#....",
+   "..#.Y##",
+   "oRB#.#R",
+   "Y..oY..",
+   ".##R.op",
+   "R.#..YY"
   ],
-  "par": 9,
+  "par": 17,
   "solution": [
-   "right",
+   "down",
    "up",
    "right",
-   "down",
+   "left",
    "up",
    "left",
    "down",
+   "left",
+   "up",
    "right",
-   "down"
+   "down",
+   "left",
+   "down",
+   "right",
+   "down",
+   "right",
+   "up"
   ]
  },
  {
@@ -138,137 +184,178 @@
   "w": 7,
   "h": 7,
   "rows": [
-   ".Y.#.Y.",
-   "#....g.",
-   ".Y..#.#",
-   ".o#.B..",
-   ".Y...Br",
-   ".y#R...",
-   ".R...#."
+   "#..#..Y",
+   "....BR.",
+   ".#pByY#",
+   ".#.....",
+   "B#oR#.b",
+   "..Y#.#.",
+   ".Yg..Y."
   ],
-  "par": 12,
+  "par": 16,
   "solution": [
    "down",
+   "right",
+   "left",
    "up",
+   "down",
+   "right",
+   "up",
+   "left",
+   "down",
    "left",
    "up",
    "right",
    "down",
-   "right",
    "up",
-   "right",
-   "down",
    "left",
    "down"
   ]
  },
  {
   "id": "day8",
-  "w": 5,
-  "h": 5,
+  "w": 6,
+  "h": 6,
   "rows": [
-   "..B..",
-   "o..p.",
-   "..#R#",
-   "....Y",
-   "....R"
+   "......",
+   "B..#R.",
+   "#.p.B.",
+   "pR...B",
+   "b.##.B",
+   "....#."
   ],
-  "par": 5,
+  "par": 11,
   "solution": [
-   "up",
+   "left",
    "right",
    "down",
    "left",
-   "up"
+   "down",
+   "left",
+   "up",
+   "left",
+   "down",
+   "right",
+   "down"
   ]
  },
  {
   "id": "day9",
-  "w": 5,
-  "h": 5,
+  "w": 6,
+  "h": 6,
   "rows": [
-   ".RR.#",
-   ".Y...",
-   "..#.r",
-   ".R...",
-   "...o."
+   ".Yr.#.",
+   "#.##R.",
+   "#...y.",
+   "o#R...",
+   "R....Y",
+   ".oY.#R"
   ],
-  "par": 5,
+  "par": 12,
   "solution": [
-   "right",
+   "left",
    "up",
    "left",
+   "up",
+   "right",
+   "left",
+   "down",
+   "left",
+   "down",
+   "right",
    "down",
    "right"
   ]
  },
  {
   "id": "day10",
-  "w": 5,
-  "h": 5,
+  "w": 6,
+  "h": 6,
   "rows": [
-   ".#BpR",
-   ".##RR",
-   "..B..",
-   "R..B.",
-   ".p#.p"
+   "..#.R#",
+   ".Y.YYg",
+   "g##..#",
+   ".B.#YB",
+   "#....y",
+   "Y.o..."
   ],
-  "par": 6,
+  "par": 13,
   "solution": [
+   "down",
    "left",
+   "up",
+   "left",
+   "up",
+   "left",
+   "up",
    "right",
    "down",
+   "right",
+   "up",
    "left",
-   "down",
-   "right"
+   "up"
   ]
  },
  {
   "id": "day11",
-  "w": 6,
-  "h": 6,
+  "w": 7,
+  "h": 7,
   "rows": [
-   "......",
-   ".RB#..",
-   ".y....",
-   "....r.",
-   ".#B..p",
-   ".R#.Y."
+   "#.#..Y.",
+   ".R##R..",
+   ".#.Yp..",
+   "..B.#o#",
+   "....BB.",
+   "R.r...#",
+   "#....Ro"
   ],
-  "par": 7,
+  "par": 14,
   "solution": [
+   "right",
+   "left",
    "down",
    "right",
-   "left",
    "up",
-   "left",
    "right",
-   "down"
+   "up",
+   "right",
+   "down",
+   "left",
+   "down",
+   "right",
+   "down",
+   "right"
   ]
  },
  {
   "id": "day12",
-  "w": 6,
-  "h": 6,
+  "w": 7,
+  "h": 7,
   "rows": [
-   "gB..Y.",
-   "#.B.#.",
-   "...g#B",
-   ".##.p.",
-   "B..YY.",
-   "RR#.Yo"
+   "#.R##.R",
+   ".#Y..#.",
+   ".Yo..Y.",
+   "R...o#R",
+   "o.r....",
+   "#....R#",
+   ".....R."
   ],
-  "par": 9,
+  "par": 14,
   "solution": [
    "up",
-   "left",
-   "right",
    "down",
+   "up",
+   "left",
    "right",
    "up",
    "left",
+   "up",
+   "right",
    "down",
-   "right"
+   "left",
+   "up",
+   "right",
+   "down"
   ]
  },
  {
@@ -276,25 +363,30 @@
   "w": 7,
   "h": 7,
   "rows": [
-   "...##.r",
-   ".y.R...",
-   "...#.BR",
-   "#...p..",
-   ".B..#..",
-   ".......",
-   ".Y###.."
+   "g.B.R.#",
+   "##.....",
+   "...B##.",
+   "...Y.B#",
+   "Yg..#.#",
+   ".BY.g#.",
+   "YY#.B.p"
   ],
-  "par": 10,
+  "par": 15,
   "solution": [
+   "right",
    "up",
    "left",
-   "up",
+   "right",
+   "down",
    "right",
    "down",
    "left",
    "up",
+   "left",
+   "down",
    "right",
    "up",
+   "down",
    "right"
   ]
  },
@@ -303,136 +395,177 @@
   "w": 7,
   "h": 7,
   "rows": [
-   "#.y.##.",
-   ".Y...##",
-   "..#..y.",
-   "....#..",
-   ".....#Y",
-   "Y#.BgY.",
-   "o...R.R"
+   ".B#....",
+   "po....#",
+   ".B.#Yp.",
+   ".#R#.g.",
+   "YB#R#..",
+   "..#RR.#",
+   "#.Ro.YY"
   ],
-  "par": 10,
+  "par": 17,
   "solution": [
    "right",
-   "left",
-   "down",
    "up",
    "left",
+   "up",
+   "right",
+   "up",
    "right",
    "down",
-   "left",
+   "right",
    "up",
+   "right",
+   "down",
+   "right",
+   "up",
+   "left",
+   "down",
    "left"
   ]
  },
  {
   "id": "day15",
-  "w": 5,
-  "h": 5,
+  "w": 6,
+  "h": 6,
   "rows": [
-   ".bp#.",
-   ".....",
-   ".B.R.",
-   "#..#.",
-   ".#B.."
+   ".Bg.##",
+   "..Bg..",
+   ".Y.#.B",
+   ".#..B#",
+   ".....Y",
+   "b..##."
   ],
-  "par": 5,
+  "par": 11,
   "solution": [
    "up",
    "right",
+   "left",
+   "down",
+   "right",
+   "up",
+   "right",
+   "left",
    "down",
    "left",
-   "up"
+   "down"
   ]
  },
  {
   "id": "day16",
-  "w": 5,
-  "h": 5,
+  "w": 6,
+  "h": 6,
   "rows": [
-   "#p...",
-   ".R.Bb",
-   "#B..B",
-   "....g",
-   "Y.#.."
+   "..#...",
+   "#BB...",
+   "YY..B.",
+   "g##B.Y",
+   ".g.g..",
+   "...#.Y"
   ],
-  "par": 6,
+  "par": 11,
   "solution": [
    "up",
    "left",
    "down",
    "left",
+   "down",
+   "right",
+   "down",
+   "left",
+   "down",
    "up",
    "right"
   ]
  },
  {
   "id": "day17",
-  "w": 5,
-  "h": 5,
+  "w": 6,
+  "h": 6,
   "rows": [
-   ".B.BR",
-   ".#.R.",
-   "RR.#p",
-   ".pB#.",
-   "#.p#."
+   ".YoY#.",
+   "R#....",
+   "..RR..",
+   "...###",
+   "#y..#.",
+   "#orYY."
   ],
-  "par": 7,
+  "par": 12,
   "solution": [
    "down",
    "right",
-   "down",
    "up",
    "left",
    "down",
+   "right",
+   "down",
+   "left",
+   "down",
+   "up",
+   "left",
    "right"
   ]
  },
  {
   "id": "day18",
-  "w": 6,
-  "h": 6,
+  "w": 7,
+  "h": 7,
   "rows": [
-   "..R#.R",
-   "..g.#.",
-   "Y#B.##",
-   "#.....",
-   ".Bp...",
-   "..bB.B"
+   ".#B##.#",
+   "......Y",
+   ".#.Y.#R",
+   "..Y..g.",
+   "#..R#..",
+   ".R...r.",
+   "r.Ro..."
   ],
-  "par": 7,
+  "par": 13,
   "solution": [
+   "left",
+   "up",
+   "left",
    "down",
    "left",
    "up",
-   "left",
+   "right",
+   "down",
+   "right",
    "up",
    "right",
-   "down"
+   "down",
+   "left"
   ]
  },
  {
   "id": "day19",
-  "w": 6,
-  "h": 6,
+  "w": 7,
+  "h": 7,
   "rows": [
-   ".#.#..",
-   ".R....",
-   "y..#B.",
-   "Y#oY..",
-   "..pYB.",
-   ".R..#."
+   "Y..#R..",
+   "B...#..",
+   "##.....",
+   "#YRRg.#",
+   "BrpR.y#",
+   "....o.Y",
+   "##...Y."
   ],
-  "par": 8,
+  "par": 15,
   "solution": [
-   "up",
+   "right",
    "left",
    "down",
    "right",
+   "left",
    "up",
+   "right",
+   "up",
+   "right",
+   "down",
+   "right",
    "left",
    "down",
-   "left"
+   "left",
+   "down"
   ]
  },
  {
@@ -440,26 +573,33 @@
   "w": 7,
   "h": 7,
   "rows": [
-   "Y....Y.",
-   "#Y....o",
-   "....#..",
-   ".R#B...",
-   "##.Y...",
-   "#R.g..#",
-   ".....y."
+   "#.y..YB",
+   "YY...#.",
+   "#yB...#",
+   "Y...p..",
+   "...#o#.",
+   "o##.RYR",
+   "#.R...."
   ],
-  "par": 10,
+  "par": 17,
   "solution": [
+   "down",
    "up",
+   "left",
    "down",
+   "up",
    "right",
-   "down",
+   "up",
    "left",
    "down",
    "right",
    "up",
    "right",
-   "up"
+   "down",
+   "up",
+   "left",
+   "down",
+   "right"
   ]
  },
  {
@@ -467,88 +607,114 @@
   "w": 7,
   "h": 7,
   "rows": [
-   "Y.R..p.",
-   ".RB..B.",
-   "Yb.#.#.",
-   "...#.p.",
-   "#....B#",
-   "..o.#.R",
-   ".#...#."
+   "B##..#Y",
+   "....Byp",
+   "Y#g...Y",
+   ".Y.#.#.",
+   ".R.R..#",
+   ".o##YBB",
+   ".g...#B"
   ],
-  "par": 13,
+  "par": 18,
   "solution": [
    "up",
-   "right",
-   "left",
-   "down",
-   "left",
-   "up",
    "down",
    "right",
    "down",
-   "right",
+   "left",
    "up",
    "left",
-   "up"
-  ]
- },
- {
-  "id": "day22",
-  "w": 5,
-  "h": 5,
-  "rows": [
-   "yY..Y",
-   ".o.#.",
-   "..#..",
-   "R....",
-   "#...#"
-  ],
-  "par": 5,
-  "solution": [
-   "left",
-   "right",
-   "up",
-   "left",
-   "down"
-  ]
- },
- {
-  "id": "day23",
-  "w": 5,
-  "h": 5,
-  "rows": [
-   "#yY..",
-   ".o...",
-   "#....",
-   "Y....",
-   "#R#.#"
-  ],
-  "par": 6,
-  "solution": [
    "up",
    "left",
    "down",
    "right",
    "up",
+   "left",
+   "up",
+   "right",
+   "left",
+   "down",
    "left"
   ]
  },
  {
-  "id": "day24",
-  "w": 5,
-  "h": 5,
+  "id": "day22",
+  "w": 6,
+  "h": 6,
   "rows": [
-   "RB.p#",
-   "o.pB.",
-   "R....",
-   "Y#B.#",
-   "R.#.."
+   "...#.r",
+   "pg.RB#",
+   "..#...",
+   "....Y.",
+   "R.#...",
+   ".B.##B"
   ],
-  "par": 6,
+  "par": 11,
+  "solution": [
+   "left",
+   "right",
+   "up",
+   "left",
+   "up",
+   "left",
+   "right",
+   "down",
+   "right",
+   "up",
+   "right"
+  ]
+ },
+ {
+  "id": "day23",
+  "w": 6,
+  "h": 6,
+  "rows": [
+   ".#.Y.y",
+   "...Yo.",
+   "o.Y##p",
+   "...#RB",
+   ".Y.#R#",
+   "....R."
+  ],
+  "par": 11,
+  "solution": [
+   "right",
+   "up",
+   "left",
+   "up",
+   "down",
+   "left",
+   "up",
+   "right",
+   "up",
+   "right",
+   "down"
+  ]
+ },
+ {
+  "id": "day24",
+  "w": 6,
+  "h": 6,
+  "rows": [
+   "..#R..",
+   "BR.#p.",
+   ".B#B.R",
+   ".p..Bp",
+   "BB.#..",
+   ".b###."
+  ],
+  "par": 13,
   "solution": [
    "right",
    "down",
+   "up",
+   "right",
+   "up",
+   "right",
+   "down",
    "left",
+   "down",
+   "right",
    "up",
    "right",
    "down"
@@ -556,50 +722,64 @@
  },
  {
   "id": "day25",
-  "w": 6,
-  "h": 6,
+  "w": 7,
+  "h": 7,
   "rows": [
-   "...#..",
-   "#.B...",
-   "#.....",
-   "o.B..R",
-   "Y...yY",
-   "...b#."
+   ".....R#",
+   "##R...Y",
+   "##.....",
+   "Y..Yg..",
+   "..Y....",
+   ".B..o#r",
+   "o#...RR"
   ],
-  "par": 8,
+  "par": 14,
   "solution": [
    "up",
+   "right",
    "left",
    "down",
+   "right",
+   "down",
    "left",
+   "down",
    "up",
    "right",
+   "down",
+   "left",
    "down",
    "right"
   ]
  },
  {
   "id": "day26",
-  "w": 6,
-  "h": 6,
+  "w": 7,
+  "h": 7,
   "rows": [
-   "#.YBB.",
-   ".rR...",
-   "##.B..",
-   ".#..gR",
-   "gBp#..",
-   "Y..#.."
+   "..o...#",
+   "..#..B.",
+   ".R.##R.",
+   "..##YY.",
+   "....gR#",
+   "..#Y...",
+   ".r.gY.B"
   ],
-  "par": 8,
+  "par": 14,
   "solution": [
    "right",
    "left",
-   "up",
    "down",
    "right",
-   "down",
    "left",
-   "up"
+   "up",
+   "right",
+   "down",
+   "right",
+   "up",
+   "left",
+   "up",
+   "left",
+   "right"
   ]
  },
  {
@@ -607,26 +787,31 @@
   "w": 7,
   "h": 7,
   "rows": [
-   "....g..",
-   "RY.....",
-   "..Ro#.B",
-   "R....#.",
-   "....B.#",
-   "..#..Y.",
-   "..p.#.."
+   ".....g#",
+   "R....B.",
+   "p..Br##",
+   "BY#R...",
+   "#.##...",
+   "R#.oY..",
+   ".R...Y#"
   ],
-  "par": 10,
+  "par": 15,
   "solution": [
    "down",
+   "up",
    "right",
    "up",
    "left",
    "down",
    "right",
-   "up",
+   "down",
    "left",
+   "right",
    "up",
-   "right"
+   "right",
+   "down",
+   "left",
+   "up"
   ]
  },
  {
@@ -634,65 +819,84 @@
   "w": 7,
   "h": 7,
   "rows": [
-   "#.#.B..",
-   "pR..g.#",
-   ".RB.B.#",
-   "Y#Y....",
-   "BYg....",
-   "#..#y..",
-   ".....#."
+   ".#.Y.R#",
+   "gBo.#..",
+   "#..#Y..",
+   "..B..#.",
+   "..Y.y..",
+   "#Y..o#R",
+   "YY#y.#."
   ],
-  "par": 11,
+  "par": 17,
   "solution": [
-   "down",
-   "up",
    "right",
    "down",
    "left",
    "down",
    "right",
+   "down",
+   "left",
    "up",
    "left",
+   "up",
+   "left",
+   "down",
+   "right",
+   "down",
+   "right",
    "up",
    "left"
   ]
  },
  {
   "id": "day29",
-  "w": 5,
-  "h": 5,
+  "w": 6,
+  "h": 6,
   "rows": [
-   ".Ro##",
-   ".....",
-   "#....",
-   "B.R..",
-   ".Y#p."
+   "BR.#.B",
+   "..R.p.",
+   "....Bp",
+   "g#.#Y.",
+   "#...#.",
+   ".....R"
   ],
-  "par": 5,
+  "par": 10,
   "solution": [
-   "right",
+   "down",
    "up",
    "right",
    "down",
-   "left"
+   "left",
+   "down",
+   "right",
+   "up",
+   "left",
+   "up"
   ]
  },
  {
   "id": "day30",
-  "w": 5,
-  "h": 5,
+  "w": 6,
+  "h": 6,
   "rows": [
-   "..B..",
-   "b.#p.",
-   "#pR..",
-   "#..B.",
-   "B.#.R"
+   "R.#...",
+   "..p.B.",
+   ".Y..#.",
+   "YY...#",
+   "...y.#",
+   ".#.#gB"
   ],
-  "par": 6,
+  "par": 12,
   "solution": [
+   "right",
    "down",
    "left",
    "up",
+   "left",
+   "down",
+   "left",
+   "up",
+   "right",
    "down",
    "right",
    "up"
@@ -700,71 +904,91 @@
  },
  {
   "id": "day31",
-  "w": 5,
-  "h": 5,
+  "w": 6,
+  "h": 6,
   "rows": [
-   "R.pp.",
-   "r.B.#",
-   "...#B",
-   "B...#",
-   "R#..R"
+   ".Bg###",
+   "#R..#B",
+   "......",
+   "..BbYp",
+   ".B.Bg#",
+   "..#.Y."
   ],
-  "par": 6,
+  "par": 12,
   "solution": [
+   "right",
+   "down",
+   "left",
+   "down",
+   "up",
+   "right",
+   "up",
+   "left",
+   "down",
+   "right",
+   "up",
+   "right"
+  ]
+ },
+ {
+  "id": "day32",
+  "w": 7,
+  "h": 7,
+  "rows": [
+   "#...#..",
+   ".Bgb.#Y",
+   "Y..#..Y",
+   ".B.g..#",
+   ".g...B#",
+   "...B#..",
+   "#.Y...B"
+  ],
+  "par": 13,
+  "solution": [
+   "up",
+   "left",
+   "up",
+   "left",
+   "down",
    "right",
    "up",
    "right",
+   "down",
+   "left",
    "down",
    "left",
    "up"
   ]
  },
  {
-  "id": "day32",
-  "w": 6,
-  "h": 6,
-  "rows": [
-   ".#.###",
-   ".#p...",
-   ".#...p",
-   "B.....",
-   "RRB...",
-   ".B..Rb"
-  ],
-  "par": 7,
-  "solution": [
-   "up",
-   "right",
-   "up",
-   "down",
-   "right",
-   "up",
-   "left"
-  ]
- },
- {
   "id": "day33",
-  "w": 6,
-  "h": 6,
+  "w": 7,
+  "h": 7,
   "rows": [
-   "..o#.Y",
-   ".#r#R.",
-   ".#..#.",
-   "...BY.",
-   ".Y#R.#",
-   "..gB.."
+   ".BYoR..",
+   "...pBpY",
+   "#R..#R.",
+   ".#....#",
+   ".RB#...",
+   "..B#..g",
+   ".#..#.."
   ],
-  "par": 9,
+  "par": 14,
   "solution": [
-   "left",
    "down",
+   "right",
+   "up",
+   "left",
+   "up",
+   "right",
+   "left",
+   "up",
    "right",
    "down",
    "left",
-   "up",
-   "left",
-   "up",
-   "right"
+   "down",
+   "right",
+   "up"
   ]
  },
  {
@@ -772,27 +996,32 @@
   "w": 7,
   "h": 7,
   "rows": [
-   "#....B.",
-   ".#R.##.",
-   ".#.....",
-   "..bp#.r",
-   "..#.B..",
-   "...R...",
-   "..B#..."
+   "....#..",
+   "o...#BY",
+   "Y.B##..",
+   "p.#....",
+   "#.YR...",
+   ".g.RR#R",
+   ".o.Y.#."
   ],
-  "par": 11,
+  "par": 16,
   "solution": [
-   "down",
-   "right",
    "up",
+   "down",
+   "left",
    "down",
    "right",
    "down",
    "left",
-   "down",
    "up",
    "left",
-   "up"
+   "up",
+   "left",
+   "down",
+   "left",
+   "up",
+   "left",
+   "down"
   ]
  },
  {
@@ -800,24 +1029,113 @@
   "w": 7,
   "h": 7,
   "rows": [
-   "BY....#",
-   ".#..R..",
-   "#R.Y.#.",
-   ".##Y...",
-   "..Bo..#",
-   "..#..RR",
-   ".g..po."
+   "ogY..Bp",
+   "..B.oR#",
+   "Y.##.R.",
+   ".Y...Y.",
+   "#.YR.##",
+   "#.B##..",
+   "..g.R.."
+  ],
+  "par": 18,
+  "solution": [
+   "left",
+   "right",
+   "up",
+   "right",
+   "left",
+   "down",
+   "left",
+   "up",
+   "right",
+   "down",
+   "right",
+   "up",
+   "left",
+   "down",
+   "left",
+   "up",
+   "down",
+   "right"
+  ]
+ },
+ {
+  "id": "day36",
+  "w": 6,
+  "h": 6,
+  "rows": [
+   ".....B",
+   "..Y.Y.",
+   "Y..#..",
+   ".##o..",
+   ".Bb.Rg",
+   ".#...#"
+  ],
+  "par": 10,
+  "solution": [
+   "down",
+   "right",
+   "left",
+   "up",
+   "right",
+   "down",
+   "up",
+   "right",
+   "down",
+   "left"
+  ]
+ },
+ {
+  "id": "day37",
+  "w": 6,
+  "h": 6,
+  "rows": [
+   "..#.o.",
+   "g..R#.",
+   ".o..R#",
+   ".oRY..",
+   "#B..Y.",
+   "YR.#Y."
   ],
   "par": 12,
   "solution": [
    "right",
+   "left",
+   "up",
+   "right",
+   "up",
+   "right",
+   "up",
+   "left",
+   "up",
+   "left",
+   "right",
+   "down"
+  ]
+ },
+ {
+  "id": "day38",
+  "w": 6,
+  "h": 6,
+  "rows": [
+   "#.RYp#",
+   "pB..g.",
+   "##R..#",
+   ".B.g.B",
+   ".Y#B..",
+   ".#.#R."
+  ],
+  "par": 13,
+  "solution": [
+   "up",
    "down",
    "right",
+   "up",
    "left",
-   "down",
+   "up",
    "right",
    "down",
-   "left",
+   "right",
    "up",
    "left",
    "down",
@@ -825,113 +1143,66 @@
   ]
  },
  {
-  "id": "day36",
-  "w": 5,
-  "h": 5,
-  "rows": [
-   "#.B..",
-   "...##",
-   "YR...",
-   ".y...",
-   "..p.."
-  ],
-  "par": 5,
-  "solution": [
-   "up",
-   "left",
-   "down",
-   "right",
-   "up"
-  ]
- },
- {
-  "id": "day37",
-  "w": 5,
-  "h": 5,
-  "rows": [
-   "#Y...",
-   "...#Y",
-   "R..o.",
-   ".#.y.",
-   "..Y.y"
-  ],
-  "par": 5,
-  "solution": [
-   "down",
-   "right",
-   "up",
-   "down",
-   "left"
-  ]
- },
- {
-  "id": "day38",
-  "w": 5,
-  "h": 5,
-  "rows": [
-   "r...R",
-   ".RB#.",
-   "....Y",
-   "op..R",
-   "B##.."
-  ],
-  "par": 7,
-  "solution": [
-   "left",
-   "right",
-   "down",
-   "left",
-   "up",
-   "left",
-   "down"
-  ]
- },
- {
   "id": "day39",
-  "w": 6,
-  "h": 6,
+  "w": 7,
+  "h": 7,
   "rows": [
-   "#Bo...",
-   "......",
-   ".B.Rb.",
-   "..#..p",
-   "#.....",
-   "YR..#Y"
+   "..o##..",
+   "g.YR...",
+   "#B..#Y#",
+   "...bB.#",
+   "....#B.",
+   ".#R..B.",
+   "B.....p"
   ],
-  "par": 7,
+  "par": 14,
   "solution": [
+   "down",
+   "up",
    "left",
+   "up",
    "right",
    "down",
    "left",
    "right",
    "up",
-   "left"
+   "left",
+   "up",
+   "right",
+   "down",
+   "right"
   ]
  },
  {
   "id": "day40",
-  "w": 6,
-  "h": 6,
+  "w": 7,
+  "h": 7,
   "rows": [
-   "..#..#",
-   "...#..",
-   "B#..R.",
-   "#RY#.B",
-   "RpyY#.",
-   "r.g..B"
+   "..B#.#.",
+   "..RR#.#",
+   "..#Y..p",
+   "..BY..g",
+   "..#.Y..",
+   ".##o.B.",
+   "g#...YY"
   ],
-  "par": 9,
+  "par": 15,
   "solution": [
    "down",
    "up",
    "right",
-   "down",
+   "up",
    "left",
+   "up",
+   "left",
+   "down",
+   "up",
    "right",
    "down",
-   "left",
-   "down"
+   "right",
+   "down",
+   "right",
+   "up"
   ]
  },
  {
@@ -939,26 +1210,32 @@
   "w": 7,
   "h": 7,
   "rows": [
-   "...#..#",
-   "R....Y.",
-   "og.R#Y.",
-   "Y.Y.#B.",
-   "...#...",
-   "..g#...",
-   "#....#B"
+   "...Yo.#",
+   "#..BB.R",
+   ".B.##..",
+   "..#...R",
+   "B...#.#",
+   ".pg.BgY",
+   ".#...YY"
   ],
-  "par": 10,
+  "par": 16,
   "solution": [
-   "up",
-   "down",
    "left",
-   "up",
+   "right",
    "left",
    "down",
    "left",
    "up",
    "right",
-   "down"
+   "up",
+   "left",
+   "up",
+   "right",
+   "down",
+   "up",
+   "left",
+   "up",
+   "right"
   ]
  },
  {
@@ -966,138 +1243,178 @@
   "w": 7,
   "h": 7,
   "rows": [
-   "..#..YY",
-   ".#..gB.",
-   "....g#.",
-   "R#R...#",
-   ".##...Y",
-   "#.YB..g",
-   "..o#B.."
+   ".Y.#Yo.",
+   "..B#...",
+   ".Y...#R",
+   "#..ByR#",
+   ".#.B..p",
+   ".Y##B.B",
+   ".b...g."
   ],
-  "par": 12,
+  "par": 18,
   "solution": [
-   "down",
-   "left",
    "up",
-   "right",
-   "down",
-   "left",
    "down",
    "right",
+   "left",
+   "up",
+   "down",
+   "right",
+   "up",
+   "left",
    "up",
    "left",
    "down",
+   "left",
+   "down",
+   "left",
+   "right",
+   "up",
    "right"
   ]
  },
  {
   "id": "day43",
-  "w": 5,
-  "h": 5,
+  "w": 6,
+  "h": 6,
   "rows": [
-   ".p.#.",
-   ".....",
-   "..g#Y",
-   ".B.R.",
-   ".#B.."
+   "..BY.o",
+   ".....R",
+   "...#.#",
+   "y.#..#",
+   "YY.B..",
+   "..#.#g"
   ],
-  "par": 5,
+  "par": 11,
   "solution": [
-   "left",
+   "up",
+   "down",
+   "right",
+   "up",
    "down",
    "left",
    "up",
-   "right"
-  ]
- },
- {
-  "id": "day44",
-  "w": 5,
-  "h": 5,
-  "rows": [
-   "..y.#",
-   "..B..",
-   "...R.",
-   "#.p..",
-   "...Y#"
-  ],
-  "par": 6,
-  "solution": [
    "right",
-   "up",
-   "left",
-   "right",
-   "down",
-   "left"
-  ]
- },
- {
-  "id": "day45",
-  "w": 5,
-  "h": 5,
-  "rows": [
-   "Y##.p",
-   "..B..",
-   ".R...",
-   "bB.#y",
-   "...#R"
-  ],
-  "par": 6,
-  "solution": [
-   "left",
-   "right",
-   "up",
    "down",
    "right",
    "down"
   ]
  },
  {
-  "id": "day46",
+  "id": "day44",
   "w": 6,
   "h": 6,
   "rows": [
-   ".#.Y.o",
-   "....Y.",
-   "y.o...",
-   "R.....",
-   ".Y..R.",
-   "#Y.#.."
+   "#.RY.#",
+   "..B#p.",
+   "Y.Bg.B",
+   "#Yg..Y",
+   ".oB.#.",
+   ".R...."
   ],
-  "par": 7,
+  "par": 12,
   "solution": [
+   "right",
+   "left",
+   "down",
+   "up",
+   "right",
+   "up",
+   "left",
+   "down",
+   "left",
+   "right",
+   "up",
+   "left"
+  ]
+ },
+ {
+  "id": "day45",
+  "w": 6,
+  "h": 6,
+  "rows": [
+   "b....#",
+   ".#ogY.",
+   "#R.Bp.",
+   "BB#.#.",
+   "B.R...",
+   "Y###.."
+  ],
+  "par": 12,
+  "solution": [
+   "up",
+   "left",
+   "right",
+   "up",
+   "left",
+   "up",
+   "right",
+   "down",
+   "left",
+   "right",
+   "up",
+   "left"
+  ]
+ },
+ {
+  "id": "day46",
+  "w": 7,
+  "h": 7,
+  "rows": [
+   "#.pB...",
+   "bR##B..",
+   ".......",
+   "B.#.BY.",
+   "#.Y...r",
+   "g....#.",
+   "....#R."
+  ],
+  "par": 13,
+  "solution": [
+   "left",
+   "down",
+   "right",
+   "up",
+   "right",
+   "left",
+   "up",
+   "right",
    "down",
    "left",
    "up",
    "left",
-   "down",
-   "right",
    "up"
   ]
  },
  {
   "id": "day47",
-  "w": 6,
-  "h": 6,
+  "w": 7,
+  "h": 7,
   "rows": [
-   ".R..rp",
-   "..#YR.",
-   "o#.Y.p",
-   "..B#R.",
-   "...B##",
-   "#.B..R"
+   "....pRR",
+   "R......",
+   "#..#...",
+   "#.oY.#.",
+   "...#.RB",
+   "rrR.#..",
+   "...R..#"
   ],
-  "par": 9,
+  "par": 14,
   "solution": [
-   "up",
-   "right",
-   "up",
+   "left",
+   "down",
    "left",
    "down",
    "up",
    "right",
    "up",
-   "right"
+   "down",
+   "right",
+   "down",
+   "left",
+   "down",
+   "left",
+   "up"
   ]
  },
  {
@@ -1105,26 +1422,31 @@
   "w": 7,
   "h": 7,
   "rows": [
-   "..oY.R#",
-   "r....o.",
-   "Y.#.B..",
-   "...R##.",
-   "R..#...",
-   "Y.#b...",
-   "....#.."
+   "...#...",
+   "Y#..o#.",
+   "..RYy..",
+   "....RpB",
+   ".#pR#.B",
+   "..#B..B",
+   ".##...#"
   ],
-  "par": 10,
+  "par": 15,
   "solution": [
    "right",
+   "left",
    "down",
+   "right",
+   "up",
+   "right",
+   "down",
+   "right",
    "up",
    "right",
    "down",
    "left",
    "up",
    "left",
-   "down",
-   "left"
+   "down"
   ]
  },
  {
@@ -1132,135 +1454,178 @@
   "w": 7,
   "h": 7,
   "rows": [
-   "bB..#..",
-   "...o...",
-   "B..B.R#",
-   "...#...",
-   "YR..R#.",
-   "..pRp.#",
-   ".#..##."
+   "..Y..gR",
+   "..##BYo",
+   ".#....B",
+   "#.B##Y.",
+   "....B.#",
+   "..gY#.#",
+   "Yg.gY.B"
   ],
-  "par": 10,
-  "solution": [
-   "up",
-   "down",
-   "right",
-   "up",
-   "left",
-   "up",
-   "right",
-   "down",
-   "left",
-   "down"
-  ]
- },
- {
-  "id": "day50",
-  "w": 5,
-  "h": 5,
-  "rows": [
-   ".r..R",
-   ".#...",
-   "Y...o",
-   "..#.R",
-   "..R.."
-  ],
-  "par": 4,
+  "par": 16,
   "solution": [
    "left",
    "right",
+   "left",
+   "up",
+   "right",
+   "up",
+   "left",
    "down",
+   "left",
+   "down",
+   "left",
+   "up",
+   "right",
+   "down",
+   "right",
    "up"
   ]
  },
  {
-  "id": "day51",
-  "w": 5,
-  "h": 5,
+  "id": "day50",
+  "w": 6,
+  "h": 6,
   "rows": [
-   "Yo...",
-   ".R...",
-   "....B",
-   "##p#.",
-   "#..#R"
+   "...R..",
+   "###..#",
+   "oR..rY",
+   ".o.#.Y",
+   "#.....",
+   ".R.#.R"
   ],
-  "par": 6,
+  "par": 11,
   "solution": [
-   "down",
    "left",
    "up",
+   "down",
+   "left",
+   "down",
+   "left",
+   "down",
    "right",
+   "up",
    "left",
    "down"
   ]
  },
  {
-  "id": "day52",
-  "w": 5,
-  "h": 5,
+  "id": "day51",
+  "w": 6,
+  "h": 6,
   "rows": [
-   "Y#.Y.",
-   "YyooR",
-   "....#",
-   ".Y...",
-   "...R#"
+   "#.YBo.",
+   "Y..#Rp",
+   "R#....",
+   "#Y....",
+   "#....B",
+   "g..#.."
   ],
-  "par": 6,
+  "par": 11,
   "solution": [
-   "right",
+   "down",
+   "left",
    "down",
    "right",
    "up",
+   "down",
    "left",
+   "up",
+   "right",
+   "up",
+   "right"
+  ]
+ },
+ {
+  "id": "day52",
+  "w": 6,
+  "h": 6,
+  "rows": [
+   ".Yp#R.",
+   "..B.Ro",
+   "B.b##.",
+   ".....B",
+   "#.#...",
+   "Rb..#."
+  ],
+  "par": 13,
+  "solution": [
+   "down",
+   "left",
+   "up",
+   "right",
+   "up",
+   "right",
+   "up",
+   "left",
+   "down",
+   "left",
+   "up",
+   "right",
    "down"
   ]
  },
  {
   "id": "day53",
-  "w": 6,
-  "h": 6,
+  "w": 7,
+  "h": 7,
   "rows": [
-   ".RYy..",
-   "..#.p.",
-   ".##.RR",
-   "......",
-   "#B....",
-   "..r..."
+   "#.R#.B#",
+   "..g..R.",
+   "#...#.B",
+   ".Y.B..#",
+   ".R.#B.p",
+   "....Y..",
+   ".r.#.p."
   ],
-  "par": 7,
+  "par": 14,
   "solution": [
+   "down",
+   "right",
+   "down",
+   "right",
+   "up",
    "right",
    "up",
    "left",
    "down",
+   "left",
    "right",
    "down",
-   "left"
+   "right",
+   "up"
   ]
  },
  {
   "id": "day54",
-  "w": 6,
-  "h": 6,
+  "w": 7,
+  "h": 7,
   "rows": [
-   "Y....o",
-   "#....R",
-   "..p.R.",
-   "##.RR.",
-   ".#B..#",
-   ".p...B"
+   "#p#g.B#",
+   "bB..Y#.",
+   "...#...",
+   "...B..B",
+   "#..Rr..",
+   "R....##",
+   ".#...Y."
   ],
-  "par": 9,
+  "par": 15,
   "solution": [
    "left",
-   "down",
-   "up",
    "right",
+   "left",
    "up",
    "right",
    "down",
    "left",
-   "right"
+   "up",
+   "left",
+   "up",
+   "right",
+   "up",
+   "right",
+   "up",
+   "left"
   ]
  },
  {
@@ -1268,25 +1633,30 @@
   "w": 7,
   "h": 7,
   "rows": [
-   ".Y##RY.",
-   "#..o...",
-   ".Y.....",
-   ".....B.",
-   "o......",
-   "b.#.YR.",
-   "...o#RR"
+   "....#.#",
+   ".......",
+   "#....#.",
+   ".R.yY.p",
+   "R#..#B.",
+   "...oRy.",
+   "YR#Y##."
   ],
-  "par": 10,
+  "par": 15,
   "solution": [
    "left",
+   "right",
+   "up",
+   "right",
+   "down",
+   "right",
    "down",
    "left",
    "up",
-   "left",
+   "right",
    "down",
-   "left",
-   "up",
-   "left",
+   "right",
+   "down",
+   "right",
    "down"
   ]
  },
@@ -1295,113 +1665,144 @@
   "w": 7,
   "h": 7,
   "rows": [
-   "b...g..",
-   "R..R..Y",
-   "#Y.....",
-   "#....Bg",
-   "..o....",
-   ".B.#Y..",
-   ".#.#.B."
+   "Rp..orY",
+   "B.Y..#.",
+   ".#.pRB.",
+   "...B..#",
+   "..R...#",
+   ".#.#.RR",
+   "g#R.#B."
   ],
-  "par": 13,
+  "par": 16,
   "solution": [
+   "right",
+   "left",
+   "right",
+   "up",
    "left",
    "down",
    "right",
-   "up",
    "down",
    "left",
    "up",
    "right",
-   "down",
    "left",
    "up",
    "left",
-   "up"
-  ]
- },
- {
-  "id": "day57",
-  "w": 5,
-  "h": 5,
-  "rows": [
-   ".R...",
-   "..#.b",
-   "#...B",
-   ".....",
-   "Y..o."
-  ],
-  "par": 4,
-  "solution": [
    "up",
-   "down",
-   "left",
    "right"
   ]
  },
  {
-  "id": "day58",
-  "w": 5,
-  "h": 5,
+  "id": "day57",
+  "w": 6,
+  "h": 6,
   "rows": [
-   "#R.r#",
-   "p...R",
-   ".#Y.#",
-   "R..#.",
-   ".y..B"
+   "...#Y.",
+   "....Y#",
+   "#.o..R",
+   "..R#..",
+   "R.Y.o.",
+   "..#.gB"
   ],
-  "par": 5,
+  "par": 10,
   "solution": [
    "right",
    "left",
    "up",
+   "right",
+   "down",
+   "left",
+   "down",
+   "right",
    "down",
    "left"
   ]
  },
  {
-  "id": "day59",
-  "w": 5,
-  "h": 5,
+  "id": "day58",
+  "w": 6,
+  "h": 6,
   "rows": [
-   "..#..",
-   ".R..#",
-   "#.B.B",
-   "pp.bR",
-   "Y##B."
+   "#R..r.",
+   "..B.o.",
+   ".p.R..",
+   ".#..RR",
+   "#Y..##",
+   "BYg#.."
   ],
-  "par": 7,
+  "par": 11,
   "solution": [
-   "up",
-   "down",
    "left",
+   "up",
    "right",
    "up",
+   "left",
+   "down",
+   "left",
+   "up",
+   "right",
    "left",
    "down"
   ]
  },
  {
-  "id": "day60",
+  "id": "day59",
   "w": 6,
   "h": 6,
   "rows": [
-   "....Bg",
-   "#....o",
-   "RyYY..",
-   ".....#",
-   "..#...",
-   "Y.Y.#Y"
+   "YRBR.R",
+   "..#.R.",
+   ".#..##",
+   ".o..pr",
+   "...#.#",
+   "..Y.y."
   ],
-  "par": 7,
+  "par": 13,
   "solution": [
+   "down",
+   "right",
+   "down",
+   "left",
+   "down",
+   "right",
+   "left",
+   "up",
+   "right",
+   "down",
+   "left",
+   "down",
+   "left"
+  ]
+ },
+ {
+  "id": "day60",
+  "w": 7,
+  "h": 7,
+  "rows": [
+   "#...r.#",
+   "....RYB",
+   "..g.#..",
+   ".b.BY##",
+   ".B...#R",
+   "B.#....",
+   "#o....."
+  ],
+  "par": 13,
+  "solution": [
+   "up",
+   "left",
+   "down",
+   "right",
    "up",
    "right",
    "up",
-   "down",
    "left",
    "up",
-   "right"
+   "down",
+   "right",
+   "down",
+   "left"
   ]
  }
 ]

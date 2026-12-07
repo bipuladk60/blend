@@ -24,7 +24,8 @@ export type Stage = {
   dispose(): void;
 };
 
-const TILT = THREE.MathUtils.degToRad(40);
+/** Camera elevation: steeper on tall screens (width-bound, so height is free), lower and more cinematic on wide ones. */
+const tiltFor = (aspect: number) => THREE.MathUtils.degToRad(aspect < 0.8 ? 54 : 42);
 
 export function createStage(canvas: HTMLCanvasElement, tier: Tier): Stage {
   const s = tierSettings(tier, window.devicePixelRatio || 1);
@@ -101,6 +102,7 @@ export function createStage(canvas: HTMLCanvasElement, tier: Tier): Stage {
       const spanZ = board.h + 0.9;
       const vfov = THREE.MathUtils.degToRad(camera.fov);
       const hfov = 2 * Math.atan(Math.tan(vfov / 2) * camera.aspect);
+      const TILT = tiltFor((r.right - r.left) / Math.max(1, r.bottom - r.top));
       const projZ = spanZ * Math.sin(TILT) + 0.8 * Math.cos(TILT);
       // A region narrower than the screen (beside a docked sheet) needs a looser margin: the tray's near edge
       // flares wider in perspective. A full-width region (between HUD rows, or above a sheet) already excludes the chrome.

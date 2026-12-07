@@ -132,6 +132,14 @@ body {
 }
 .c.socket {
   background: #ebe5dd radial-gradient(circle, #d9d0c4 0 38%, var(--c) 40% 52%, transparent 54%);
+  gap: 1px;
+  grid-auto-flow: column;
+}
+.c.socket em {
+  width: 15%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--p);
 }
 .blob {
   width: 78%;

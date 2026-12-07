@@ -8,13 +8,13 @@ import { createRng, type Rng } from './rng';
 type Recipe = { size: number; sockets: [number, number]; secondaryChance: number; decoys: [number, number]; stones: [number, number] };
 
 const RECIPES: Record<Weekday, Recipe> = {
-  0: { size: 5, sockets: [2, 2], secondaryChance: 0.5, decoys: [0, 1], stones: [2, 4] },
-  1: { size: 5, sockets: [2, 3], secondaryChance: 0.55, decoys: [0, 1], stones: [2, 5] },
-  2: { size: 5, sockets: [3, 3], secondaryChance: 0.6, decoys: [1, 1], stones: [3, 5] },
-  3: { size: 6, sockets: [3, 3], secondaryChance: 0.65, decoys: [1, 2], stones: [3, 6] },
-  4: { size: 6, sockets: [3, 4], secondaryChance: 0.7, decoys: [1, 2], stones: [4, 7] },
-  5: { size: 7, sockets: [3, 4], secondaryChance: 0.75, decoys: [1, 2], stones: [5, 8] },
-  6: { size: 7, sockets: [4, 4], secondaryChance: 0.8, decoys: [1, 2], stones: [5, 9] },
+  0: { size: 6, sockets: [3, 3], secondaryChance: 0.75, decoys: [1, 1], stones: [5, 7] },
+  1: { size: 6, sockets: [3, 4], secondaryChance: 0.8, decoys: [1, 2], stones: [5, 7] },
+  2: { size: 6, sockets: [4, 4], secondaryChance: 0.8, decoys: [1, 2], stones: [6, 8] },
+  3: { size: 7, sockets: [4, 4], secondaryChance: 0.8, decoys: [2, 2], stones: [7, 9] },
+  4: { size: 7, sockets: [4, 5], secondaryChance: 0.85, decoys: [2, 2], stones: [7, 9] },
+  5: { size: 7, sockets: [4, 5], secondaryChance: 0.85, decoys: [2, 3], stones: [8, 10] },
+  6: { size: 7, sockets: [5, 5], secondaryChance: 0.9, decoys: [2, 3], stones: [8, 10] },
 };
 
 const PRIMARIES: readonly Color[] = ['R', 'Y', 'B'];
@@ -70,14 +70,25 @@ function randomBoard(rng: Rng, r: Recipe): State {
   return { w: n, h: n, cells, blobs };
 }
 
-function solutionHasMerge(s: State, sol: readonly Dir[]): boolean {
+function mergesIn(s: State, sol: readonly Dir[]): number {
   let st = s;
+  let n = 0;
   for (const d of sol) {
     const r = applyMove(st, d);
-    if (r.events.some((e) => e.t === 'merge')) return true;
+    n += r.events.filter((e) => e.t === 'merge').length;
     st = r.state;
   }
-  return false;
+  return n;
+}
+
+/** Opening swipes after which the puzzle can no longer be solved within par + 3: the traps a player walks into. */
+export function openingTraps(s: State, par: number): number {
+  let traps = 0;
+  for (const d of DIRS) {
+    const r = applyMove(s, d);
+    if (r.changed && !solve(r.state, par + 3, 250_000)) traps++;
+  }
+  return traps;
 }
 
 function mudWithin(s: State, depth: number): boolean {
@@ -92,18 +103,19 @@ function mudWithin(s: State, depth: number): boolean {
 export type GenStats = { tries: number };
 
 /** Deterministic: the same (seed, weekday) always yields the same puzzle or null. */
-export function generate(seed: number, weekday: Weekday, maxTries = 400, stats?: GenStats): Puzzle | null {
+export function generate(seed: number, weekday: Weekday, maxTries = 3000, stats?: GenStats): Puzzle | null {
   const rng = createRng(seed);
   const recipe = RECIPES[weekday];
   const [lo, hi] = PAR_BANDS[weekday];
   for (let t = 0; t < maxTries; t++) {
     if (stats) stats.tries++;
     const s = randomBoard(rng, recipe);
-    const sol = solve(s, hi, 600_000);
+    const sol = solve(s, hi, 900_000);
     if (!sol || sol.length < lo) continue;
-    if (new Set(sol).size < 2) continue;
-    if (!solutionHasMerge(s, sol)) continue;
-    if (!mudWithin(s, 3)) continue;
+    if (new Set(sol).size < 3) continue;
+    if (mergesIn(s, sol) < 2) continue;
+    if (!mudWithin(s, 2)) continue;
+    if (openingTraps(s, sol.length) < 2) continue;
     return { id: `s${seed}t${t}`, w: s.w, h: s.h, rows: serializeState(s), par: sol.length, solution: sol };
   }
   return null;

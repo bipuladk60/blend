@@ -14,6 +14,10 @@ export type Hud = {
   hint(text: string | null, ms?: number): void;
   pulseUndo(): void;
   hide(): void;
+  /** One chip per ring; filled chips are solid. */
+  setGoal(rings: { color: string; filled: boolean }[]): void;
+  /** Ghost finger demonstrating a swipe; null hides it. */
+  ghost(dir: 'up' | 'down' | 'left' | 'right' | null): void;
 };
 
 export function createHud(root: HTMLElement, h: { onUndo(): void; onRestart(): void; onMute(): void }): Hud {
@@ -26,7 +30,9 @@ export function createHud(root: HTMLElement, h: { onUndo(): void; onRestart(): v
       <span class="moves" data-moves>0</span>
       <span class="par">par <b data-par>0</b></span>
     </div>
+    <div class="goal" data-goal aria-label="Rings filled"></div>
     <p class="hint" data-hint role="status"></p>
+    <div class="ghost" data-ghost aria-hidden="true"><span></span></div>
     <footer class="hud-bottom">
       <button class="pill-btn" data-undo>${ICON.undo}<span>Undo</span></button>
       <button class="pill-btn" data-restart>${ICON.restart}<span>Restart</span></button>
@@ -41,6 +47,8 @@ export function createHud(root: HTMLElement, h: { onUndo(): void; onRestart(): v
   const day = q<HTMLElement>('[data-day]');
   const mute = q<HTMLButtonElement>('[data-mute]');
   const hintEl = q<HTMLElement>('[data-hint]');
+  const goal = q<HTMLElement>('[data-goal]');
+  const ghostEl = q<HTMLElement>('[data-ghost]');
   const undo = q<HTMLButtonElement>('[data-undo]');
   undo.addEventListener('click', h.onUndo);
   q<HTMLButtonElement>('[data-restart]').addEventListener('click', h.onRestart);
@@ -75,6 +83,14 @@ export function createHud(root: HTMLElement, h: { onUndo(): void; onRestart(): v
       undo.classList.remove('pulse');
       void undo.offsetWidth;
       undo.classList.add('pulse');
+    },
+    setGoal(rings) {
+      const done = rings.filter((r) => r.filled).length;
+      goal.setAttribute('aria-label', `${done} of ${rings.length} rings filled`);
+      goal.innerHTML = rings.map((r) => `<i class="${r.filled ? 'on' : ''}" style="--c:${r.color}"></i>`).join('');
+    },
+    ghost(dir) {
+      ghostEl.className = dir ? `ghost show ${dir}` : 'ghost';
     },
     hide() {
       root.classList.add('hidden');

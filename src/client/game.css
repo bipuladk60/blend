@@ -64,7 +64,7 @@ body {
   inset: 0;
   pointer-events: none;
   display: grid;
-  grid-template-rows: auto auto 1fr auto auto;
+  grid-template-rows: auto auto auto 1fr auto;
   padding: calc(14px + var(--safe-top)) 18px calc(18px + var(--safe-bottom));
   transition: opacity 0.4s ease;
 }
@@ -461,4 +461,66 @@ svg {
   .sheet {
     width: min(400px, 44vw);
   }
+}
+
+/* Ring goal chips under the score */
+.goal {
+  justify-self: center;
+  margin-top: 8px;
+  min-height: 18px;
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  pointer-events: none;
+}
+.goal i {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 3px var(--c);
+  transition: background 0.3s, transform 0.3s cubic-bezier(0.2, 1.6, 0.4, 1);
+}
+.goal i.on {
+  background: var(--c);
+  transform: scale(1.15);
+}
+
+/* Ghost finger: demonstrates the next swipe during the lessons */
+.ghost {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.ghost.show {
+  opacity: 1;
+}
+.ghost span {
+  position: absolute;
+  left: -26px;
+  top: -26px;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: rgba(29, 27, 34, 0.16);
+  border: 3px solid rgba(255, 255, 255, 0.95);
+  box-shadow: 0 6px 18px rgba(29, 27, 34, 0.25);
+  animation: ghost-x 1.5s cubic-bezier(0.45, 0, 0.25, 1) infinite;
+}
+.ghost.right span { --dx: 1; --dy: 0; }
+.ghost.left span { --dx: -1; --dy: 0; }
+.ghost.down span { --dx: 0; --dy: 1; }
+.ghost.up span { --dx: 0; --dy: -1; }
+@keyframes ghost-x {
+  0% { transform: translate(calc(var(--dx) * -70px), calc(var(--dy) * -70px)) scale(0.8); opacity: 0; }
+  20% { opacity: 1; transform: translate(calc(var(--dx) * -70px), calc(var(--dy) * -70px)) scale(1); }
+  75% { opacity: 1; transform: translate(calc(var(--dx) * 70px), calc(var(--dy) * 70px)) scale(1); }
+  100% { opacity: 0; transform: translate(calc(var(--dx) * 70px), calc(var(--dy) * 70px)) scale(0.9); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ghost span { animation-duration: 2.4s; }
 }

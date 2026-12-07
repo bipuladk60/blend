@@ -29,6 +29,17 @@ export function puzzleForDay(day: number): Puzzle {
 }
 
 /** First-ever board: swipe left to mix red and yellow into orange, then down into the socket. */
+/** First-run lesson 1: slide paint into its own ring. */
+export const LESSON_SLIDE: Puzzle = {
+  id: 'lesson-slide',
+  w: 4,
+  h: 3,
+  rows: ['....', 'R..r', '....'],
+  par: 1,
+  solution: ['right'],
+};
+
+/** First-run lesson 2: red + yellow mix into orange. */
 export const WARMUP: Puzzle = {
   id: 'warmup',
   w: 4,

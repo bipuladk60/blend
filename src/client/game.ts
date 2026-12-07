@@ -3,8 +3,11 @@ import { WEEKDAY_NAMES, weekdayOf } from '../shared/day';
 import { parsePuzzle, type Puzzle } from '../shared/puzzle';
 import type { Action } from '../shared/rules/replay';
 import type { SolveResponse, StateResponse } from '../shared/api';
-import type { Color } from '../shared/rules/types';
-import { WARMUP } from '../shared/vault';
+import type { Color, State } from '../shared/rules/types';
+import { applyMove } from '../shared/rules/move';
+import { stateKey } from '../shared/rules/solver';
+import { LESSON_SLIDE, WARMUP } from '../shared/vault';
+import { PAINT } from './game/palette';
 import { createAnimator, ease } from './game/anim';
 import { api } from './game/api';
 import { buildBoard, type Board } from './game/board';
@@ -125,7 +128,13 @@ const hud = createHud(hudRoot, {
   },
 });
 
-function load(p: Puzzle, onSolved: (actions: Action[], moves: number) => void) {
+function updateGoal() {
+  const st = controller?.state;
+  if (!st) return;
+  hud.setGoal(st.cells.flatMap((c) => (c.kind === 'socket' ? [{ color: PAINT[c.color], filled: c.filled }] : [])));
+}
+
+function load(p: Puzzle, onSolved: (actions: Action[], moves: number) => void, onMove?: (state: State) => void) {
   board?.dispose();
   fx.clear();
   region = null;
@@ -157,6 +166,8 @@ function load(p: Puzzle, onSolved: (actions: Action[], moves: number) => void) {
     onSolved,
     onChange: (m) => {
       hud.setMoves(m);
+      updateGoal();
+      if (controller) onMove?.(controller.state);
       markDirty();
     },
     onEvents: () => {
@@ -164,6 +175,8 @@ function load(p: Puzzle, onSolved: (actions: Action[], moves: number) => void) {
       if (freeze > 0) anim.tween({ dur: freeze, update: () => {}, done: () => (anim.timeScale = 0) });
     },
   });
+  updateGoal();
+  if (controller) onMove?.(controller.state);
   markDirty();
 }
 
@@ -319,17 +332,47 @@ function exitBoard(): Promise<void> {
   });
 }
 
-function playWarmup(then: () => void) {
+type Lesson = { puzzle: Puzzle; title: string; teach: string; done: string };
+const LESSONS: Lesson[] = [
+  { puzzle: LESSON_SLIDE, title: 'How to play · 1/2', teach: 'Swipe to slide paint into its ring', done: 'Every ring needs its own colour' },
+  { puzzle: WARMUP, title: 'How to play · 2/2', teach: 'Collide red + yellow to make orange', done: 'Fill every ring to win. Now the real one!' },
+];
+
+/** Hands-on first run: each lesson shows a ghost finger along its solution until the player strays or solves it. */
+function playWarmup(then: () => void, i = 0) {
+  const lesson = LESSONS[i];
+  if (!lesson) {
+    hud.ghost(null);
+    then();
+    return;
+  }
   hud.setMode('warmup');
-  hud.setTitle(0, 'Warm-up');
-  load(WARMUP, () => {
-    hud.hint('Nice. Now today’s puzzle!', 1600);
-    void celebrate()
-      .then(() => settleParticles(900))
-      .then(() => exitBoard())
-      .then(then);
-  });
-  hud.hint('Swipe to slide all the paint', 0);
+  hud.setTitle(0, lesson.title);
+  const start = parsePuzzle(lesson.puzzle);
+  const path = [stateKey(start)];
+  let st = start;
+  for (const d of lesson.puzzle.solution) {
+    st = applyMove(st, d).state;
+    path.push(stateKey(st));
+  }
+  load(
+    lesson.puzzle,
+    () => {
+      hud.ghost(null);
+      hud.hint(lesson.done, 1800);
+      void celebrate()
+        .then(() => settleParticles(900))
+        .then(() => exitBoard())
+        .then(() => playWarmup(then, i + 1));
+    },
+    (state) => {
+      const step = path.indexOf(stateKey(state));
+      const next = step >= 0 ? lesson.puzzle.solution[step] : undefined;
+      hud.ghost(next ?? null);
+      if (step < 0) hud.hint('Not quite. Tap Restart and follow the finger', 0);
+      else if (next) hud.hint(lesson.teach, 0);
+    },
+  );
 }
 
 // Frame loop: render only while something moves; adapt quality from real frame times.

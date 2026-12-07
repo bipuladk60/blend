@@ -108,7 +108,7 @@ export function buildBoard(stage: Stage, s: State, props: Props): Board {
       mesh.receiveShadow = true;
       group.add(mesh);
     }
-    const glyphMat = new THREE.MeshBasicMaterial({ map: glyphTexture(c.color), color: new THREE.Color(PAINT[c.color]).multiplyScalar(0.55), transparent: true, opacity: 0.95, depthWrite: false, toneMapped: false });
+    const glyphMat = new THREE.MeshBasicMaterial({ map: glyphTexture(c.color), transparent: true, opacity: 1, depthWrite: false, toneMapped: false });
     owned.push(glyphMat);
     const glyph = new THREE.Mesh(glyphPlane, glyphMat);
     glyph.rotation.x = -Math.PI / 2;

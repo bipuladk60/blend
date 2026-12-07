@@ -19,12 +19,13 @@ export function msUntilNextDay(nowMs: number): number {
 
 export const WEEKDAY_NAMES = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'] as const;
 
+/** Optimal swipes per weekday. Every day is hard; the week still ramps from a 10-swipe Monday to an 18-swipe Sunday. */
 export const PAR_BANDS: Record<Weekday, [number, number]> = {
-  0: [4, 5],
-  1: [5, 6],
-  2: [6, 7],
-  3: [7, 8],
-  4: [8, 9],
-  5: [9, 11],
-  6: [10, 13],
+  0: [10, 11],
+  1: [11, 12],
+  2: [12, 13],
+  3: [13, 14],
+  4: [14, 15],
+  5: [15, 17],
+  6: [16, 18],
 };
