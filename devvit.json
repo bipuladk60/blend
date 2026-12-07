@@ -1,6 +1,6 @@
 {
   "$schema": "https://developers.reddit.com/schema/config-file.v1.json",
-  "name": "<% name %>",
+  "name": "blend-daily",
   "post": {
     "dir": "dist/client",
     "entrypoints": {
@@ -50,5 +50,8 @@
         "cron": "2 * * * *"
       }
     }
+  },
+  "dev": {
+    "subreddit": "blend_daily_dev"
   }
 }
