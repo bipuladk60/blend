@@ -1,0 +1,1407 @@
+[
+ {
+  "id": "day1",
+  "w": 5,
+  "h": 5,
+  "rows": [
+   "...Y.",
+   ".YRo.",
+   "#.###",
+   "y....",
+   "....."
+  ],
+  "par": 4,
+  "solution": [
+   "down",
+   "right",
+   "left",
+   "up"
+  ]
+ },
+ {
+  "id": "day2",
+  "w": 5,
+  "h": 5,
+  "rows": [
+   ".o...",
+   "#B...",
+   "..Y..",
+   "##gBR",
+   ".RYp."
+  ],
+  "par": 6,
+  "solution": [
+   "left",
+   "down",
+   "right",
+   "up",
+   "left",
+   "down"
+  ]
+ },
+ {
+  "id": "day3",
+  "w": 5,
+  "h": 5,
+  "rows": [
+   ".#.R.",
+   "..R.Y",
+   ".#Ro.",
+   "r.#..",
+   "y.Y.#"
+  ],
+  "par": 6,
+  "solution": [
+   "down",
+   "left",
+   "up",
+   "left",
+   "down",
+   "right"
+  ]
+ },
+ {
+  "id": "day4",
+  "w": 6,
+  "h": 6,
+  "rows": [
+   ".Y.#.Y",
+   "...R..",
+   "##.#R.",
+   "oy.#o.",
+   ".#....",
+   ".YY..."
+  ],
+  "par": 7,
+  "solution": [
+   "left",
+   "down",
+   "up",
+   "right",
+   "down",
+   "left",
+   "up"
+  ]
+ },
+ {
+  "id": "day5",
+  "w": 6,
+  "h": 6,
+  "rows": [
+   "...YY.",
+   "..o..#",
+   ".#pR..",
+   "#.....",
+   "R..y.#",
+   ".B.Y#."
+  ],
+  "par": 8,
+  "solution": [
+   "up",
+   "down",
+   "right",
+   "up",
+   "left",
+   "up",
+   "right",
+   "up"
+  ]
+ },
+ {
+  "id": "day6",
+  "w": 7,
+  "h": 7,
+  "rows": [
+   "#.Y#...",
+   "......Y",
+   "..o...#",
+   "...Bb..",
+   "R.#..y#",
+   "....B..",
+   "......."
+  ],
+  "par": 9,
+  "solution": [
+   "right",
+   "up",
+   "right",
+   "down",
+   "up",
+   "left",
+   "down",
+   "right",
+   "down"
+  ]
+ },
+ {
+  "id": "day7",
+  "w": 7,
+  "h": 7,
+  "rows": [
+   ".Y.#.Y.",
+   "#....g.",
+   ".Y..#.#",
+   ".o#.B..",
+   ".Y...Br",
+   ".y#R...",
+   ".R...#."
+  ],
+  "par": 12,
+  "solution": [
+   "down",
+   "up",
+   "left",
+   "up",
+   "right",
+   "down",
+   "right",
+   "up",
+   "right",
+   "down",
+   "left",
+   "down"
+  ]
+ },
+ {
+  "id": "day8",
+  "w": 5,
+  "h": 5,
+  "rows": [
+   "..B..",
+   "o..p.",
+   "..#R#",
+   "....Y",
+   "....R"
+  ],
+  "par": 5,
+  "solution": [
+   "up",
+   "right",
+   "down",
+   "left",
+   "up"
+  ]
+ },
+ {
+  "id": "day9",
+  "w": 5,
+  "h": 5,
+  "rows": [
+   ".RR.#",
+   ".Y...",
+   "..#.r",
+   ".R...",
+   "...o."
+  ],
+  "par": 5,
+  "solution": [
+   "right",
+   "up",
+   "left",
+   "down",
+   "right"
+  ]
+ },
+ {
+  "id": "day10",
+  "w": 5,
+  "h": 5,
+  "rows": [
+   ".#BpR",
+   ".##RR",
+   "..B..",
+   "R..B.",
+   ".p#.p"
+  ],
+  "par": 6,
+  "solution": [
+   "left",
+   "right",
+   "down",
+   "left",
+   "down",
+   "right"
+  ]
+ },
+ {
+  "id": "day11",
+  "w": 6,
+  "h": 6,
+  "rows": [
+   "......",
+   ".RB#..",
+   ".y....",
+   "....r.",
+   ".#B..p",
+   ".R#.Y."
+  ],
+  "par": 7,
+  "solution": [
+   "down",
+   "right",
+   "left",
+   "up",
+   "left",
+   "right",
+   "down"
+  ]
+ },
+ {
+  "id": "day12",
+  "w": 6,
+  "h": 6,
+  "rows": [
+   "gB..Y.",
+   "#.B.#.",
+   "...g#B",
+   ".##.p.",
+   "B..YY.",
+   "RR#.Yo"
+  ],
+  "par": 9,
+  "solution": [
+   "up",
+   "left",
+   "right",
+   "down",
+   "right",
+   "up",
+   "left",
+   "down",
+   "right"
+  ]
+ },
+ {
+  "id": "day13",
+  "w": 7,
+  "h": 7,
+  "rows": [
+   "...##.r",
+   ".y.R...",
+   "...#.BR",
+   "#...p..",
+   ".B..#..",
+   ".......",
+   ".Y###.."
+  ],
+  "par": 10,
+  "solution": [
+   "up",
+   "left",
+   "up",
+   "right",
+   "down",
+   "left",
+   "up",
+   "right",
+   "up",
+   "right"
+  ]
+ },
+ {
+  "id": "day14",
+  "w": 7,
+  "h": 7,
+  "rows": [
+   "#.y.##.",
+   ".Y...##",
+   "..#..y.",
+   "....#..",
+   ".....#Y",
+   "Y#.BgY.",
+   "o...R.R"
+  ],
+  "par": 10,
+  "solution": [
+   "right",
+   "left",
+   "down",
+   "up",
+   "left",
+   "right",
+   "down",
+   "left",
+   "up",
+   "left"
+  ]
+ },
+ {
+  "id": "day15",
+  "w": 5,
+  "h": 5,
+  "rows": [
+   ".bp#.",
+   ".....",
+   ".B.R.",
+   "#..#.",
+   ".#B.."
+  ],
+  "par": 5,
+  "solution": [
+   "up",
+   "right",
+   "down",
+   "left",
+   "up"
+  ]
+ },
+ {
+  "id": "day16",
+  "w": 5,
+  "h": 5,
+  "rows": [
+   "#p...",
+   ".R.Bb",
+   "#B..B",
+   "....g",
+   "Y.#.."
+  ],
+  "par": 6,
+  "solution": [
+   "up",
+   "left",
+   "down",
+   "left",
+   "up",
+   "right"
+  ]
+ },
+ {
+  "id": "day17",
+  "w": 5,
+  "h": 5,
+  "rows": [
+   ".B.BR",
+   ".#.R.",
+   "RR.#p",
+   ".pB#.",
+   "#.p#."
+  ],
+  "par": 7,
+  "solution": [
+   "down",
+   "right",
+   "down",
+   "up",
+   "left",
+   "down",
+   "right"
+  ]
+ },
+ {
+  "id": "day18",
+  "w": 6,
+  "h": 6,
+  "rows": [
+   "..R#.R",
+   "..g.#.",
+   "Y#B.##",
+   "#.....",
+   ".Bp...",
+   "..bB.B"
+  ],
+  "par": 7,
+  "solution": [
+   "down",
+   "left",
+   "up",
+   "left",
+   "up",
+   "right",
+   "down"
+  ]
+ },
+ {
+  "id": "day19",
+  "w": 6,
+  "h": 6,
+  "rows": [
+   ".#.#..",
+   ".R....",
+   "y..#B.",
+   "Y#oY..",
+   "..pYB.",
+   ".R..#."
+  ],
+  "par": 8,
+  "solution": [
+   "up",
+   "left",
+   "down",
+   "right",
+   "up",
+   "left",
+   "down",
+   "left"
+  ]
+ },
+ {
+  "id": "day20",
+  "w": 7,
+  "h": 7,
+  "rows": [
+   "Y....Y.",
+   "#Y....o",
+   "....#..",
+   ".R#B...",
+   "##.Y...",
+   "#R.g..#",
+   ".....y."
+  ],
+  "par": 10,
+  "solution": [
+   "up",
+   "down",
+   "right",
+   "down",
+   "left",
+   "down",
+   "right",
+   "up",
+   "right",
+   "up"
+  ]
+ },
+ {
+  "id": "day21",
+  "w": 7,
+  "h": 7,
+  "rows": [
+   "Y.R..p.",
+   ".RB..B.",
+   "Yb.#.#.",
+   "...#.p.",
+   "#....B#",
+   "..o.#.R",
+   ".#...#."
+  ],
+  "par": 13,
+  "solution": [
+   "up",
+   "right",
+   "left",
+   "down",
+   "left",
+   "up",
+   "down",
+   "right",
+   "down",
+   "right",
+   "up",
+   "left",
+   "up"
+  ]
+ },
+ {
+  "id": "day22",
+  "w": 5,
+  "h": 5,
+  "rows": [
+   "yY..Y",
+   ".o.#.",
+   "..#..",
+   "R....",
+   "#...#"
+  ],
+  "par": 5,
+  "solution": [
+   "left",
+   "right",
+   "up",
+   "left",
+   "down"
+  ]
+ },
+ {
+  "id": "day23",
+  "w": 5,
+  "h": 5,
+  "rows": [
+   "#yY..",
+   ".o...",
+   "#....",
+   "Y....",
+   "#R#.#"
+  ],
+  "par": 6,
+  "solution": [
+   "up",
+   "left",
+   "down",
+   "right",
+   "up",
+   "left"
+  ]
+ },
+ {
+  "id": "day24",
+  "w": 5,
+  "h": 5,
+  "rows": [
+   "RB.p#",
+   "o.pB.",
+   "R....",
+   "Y#B.#",
+   "R.#.."
+  ],
+  "par": 6,
+  "solution": [
+   "right",
+   "down",
+   "left",
+   "up",
+   "right",
+   "down"
+  ]
+ },
+ {
+  "id": "day25",
+  "w": 6,
+  "h": 6,
+  "rows": [
+   "...#..",
+   "#.B...",
+   "#.....",
+   "o.B..R",
+   "Y...yY",
+   "...b#."
+  ],
+  "par": 8,
+  "solution": [
+   "up",
+   "left",
+   "down",
+   "left",
+   "up",
+   "right",
+   "down",
+   "right"
+  ]
+ },
+ {
+  "id": "day26",
+  "w": 6,
+  "h": 6,
+  "rows": [
+   "#.YBB.",
+   ".rR...",
+   "##.B..",
+   ".#..gR",
+   "gBp#..",
+   "Y..#.."
+  ],
+  "par": 8,
+  "solution": [
+   "right",
+   "left",
+   "up",
+   "down",
+   "right",
+   "down",
+   "left",
+   "up"
+  ]
+ },
+ {
+  "id": "day27",
+  "w": 7,
+  "h": 7,
+  "rows": [
+   "....g..",
+   "RY.....",
+   "..Ro#.B",
+   "R....#.",
+   "....B.#",
+   "..#..Y.",
+   "..p.#.."
+  ],
+  "par": 10,
+  "solution": [
+   "down",
+   "right",
+   "up",
+   "left",
+   "down",
+   "right",
+   "up",
+   "left",
+   "up",
+   "right"
+  ]
+ },
+ {
+  "id": "day28",
+  "w": 7,
+  "h": 7,
+  "rows": [
+   "#.#.B..",
+   "pR..g.#",
+   ".RB.B.#",
+   "Y#Y....",
+   "BYg....",
+   "#..#y..",
+   ".....#."
+  ],
+  "par": 11,
+  "solution": [
+   "down",
+   "up",
+   "right",
+   "down",
+   "left",
+   "down",
+   "right",
+   "up",
+   "left",
+   "up",
+   "left"
+  ]
+ },
+ {
+  "id": "day29",
+  "w": 5,
+  "h": 5,
+  "rows": [
+   ".Ro##",
+   ".....",
+   "#....",
+   "B.R..",
+   ".Y#p."
+  ],
+  "par": 5,
+  "solution": [
+   "right",
+   "up",
+   "right",
+   "down",
+   "left"
+  ]
+ },
+ {
+  "id": "day30",
+  "w": 5,
+  "h": 5,
+  "rows": [
+   "..B..",
+   "b.#p.",
+   "#pR..",
+   "#..B.",
+   "B.#.R"
+  ],
+  "par": 6,
+  "solution": [
+   "down",
+   "left",
+   "up",
+   "down",
+   "right",
+   "up"
+  ]
+ },
+ {
+  "id": "day31",
+  "w": 5,
+  "h": 5,
+  "rows": [
+   "R.pp.",
+   "r.B.#",
+   "...#B",
+   "B...#",
+   "R#..R"
+  ],
+  "par": 6,
+  "solution": [
+   "right",
+   "up",
+   "right",
+   "down",
+   "left",
+   "up"
+  ]
+ },
+ {
+  "id": "day32",
+  "w": 6,
+  "h": 6,
+  "rows": [
+   ".#.###",
+   ".#p...",
+   ".#...p",
+   "B.....",
+   "RRB...",
+   ".B..Rb"
+  ],
+  "par": 7,
+  "solution": [
+   "up",
+   "right",
+   "up",
+   "down",
+   "right",
+   "up",
+   "left"
+  ]
+ },
+ {
+  "id": "day33",
+  "w": 6,
+  "h": 6,
+  "rows": [
+   "..o#.Y",
+   ".#r#R.",
+   ".#..#.",
+   "...BY.",
+   ".Y#R.#",
+   "..gB.."
+  ],
+  "par": 9,
+  "solution": [
+   "left",
+   "down",
+   "right",
+   "down",
+   "left",
+   "up",
+   "left",
+   "up",
+   "right"
+  ]
+ },
+ {
+  "id": "day34",
+  "w": 7,
+  "h": 7,
+  "rows": [
+   "#....B.",
+   ".#R.##.",
+   ".#.....",
+   "..bp#.r",
+   "..#.B..",
+   "...R...",
+   "..B#..."
+  ],
+  "par": 11,
+  "solution": [
+   "down",
+   "right",
+   "up",
+   "down",
+   "right",
+   "down",
+   "left",
+   "down",
+   "up",
+   "left",
+   "up"
+  ]
+ },
+ {
+  "id": "day35",
+  "w": 7,
+  "h": 7,
+  "rows": [
+   "BY....#",
+   ".#..R..",
+   "#R.Y.#.",
+   ".##Y...",
+   "..Bo..#",
+   "..#..RR",
+   ".g..po."
+  ],
+  "par": 12,
+  "solution": [
+   "right",
+   "down",
+   "right",
+   "left",
+   "down",
+   "right",
+   "down",
+   "left",
+   "up",
+   "left",
+   "down",
+   "right"
+  ]
+ },
+ {
+  "id": "day36",
+  "w": 5,
+  "h": 5,
+  "rows": [
+   "#.B..",
+   "...##",
+   "YR...",
+   ".y...",
+   "..p.."
+  ],
+  "par": 5,
+  "solution": [
+   "up",
+   "left",
+   "down",
+   "right",
+   "up"
+  ]
+ },
+ {
+  "id": "day37",
+  "w": 5,
+  "h": 5,
+  "rows": [
+   "#Y...",
+   "...#Y",
+   "R..o.",
+   ".#.y.",
+   "..Y.y"
+  ],
+  "par": 5,
+  "solution": [
+   "down",
+   "right",
+   "up",
+   "down",
+   "left"
+  ]
+ },
+ {
+  "id": "day38",
+  "w": 5,
+  "h": 5,
+  "rows": [
+   "r...R",
+   ".RB#.",
+   "....Y",
+   "op..R",
+   "B##.."
+  ],
+  "par": 7,
+  "solution": [
+   "left",
+   "right",
+   "down",
+   "left",
+   "up",
+   "left",
+   "down"
+  ]
+ },
+ {
+  "id": "day39",
+  "w": 6,
+  "h": 6,
+  "rows": [
+   "#Bo...",
+   "......",
+   ".B.Rb.",
+   "..#..p",
+   "#.....",
+   "YR..#Y"
+  ],
+  "par": 7,
+  "solution": [
+   "left",
+   "right",
+   "down",
+   "left",
+   "right",
+   "up",
+   "left"
+  ]
+ },
+ {
+  "id": "day40",
+  "w": 6,
+  "h": 6,
+  "rows": [
+   "..#..#",
+   "...#..",
+   "B#..R.",
+   "#RY#.B",
+   "RpyY#.",
+   "r.g..B"
+  ],
+  "par": 9,
+  "solution": [
+   "down",
+   "up",
+   "right",
+   "down",
+   "left",
+   "right",
+   "down",
+   "left",
+   "down"
+  ]
+ },
+ {
+  "id": "day41",
+  "w": 7,
+  "h": 7,
+  "rows": [
+   "...#..#",
+   "R....Y.",
+   "og.R#Y.",
+   "Y.Y.#B.",
+   "...#...",
+   "..g#...",
+   "#....#B"
+  ],
+  "par": 10,
+  "solution": [
+   "up",
+   "down",
+   "left",
+   "up",
+   "left",
+   "down",
+   "left",
+   "up",
+   "right",
+   "down"
+  ]
+ },
+ {
+  "id": "day42",
+  "w": 7,
+  "h": 7,
+  "rows": [
+   "..#..YY",
+   ".#..gB.",
+   "....g#.",
+   "R#R...#",
+   ".##...Y",
+   "#.YB..g",
+   "..o#B.."
+  ],
+  "par": 12,
+  "solution": [
+   "down",
+   "left",
+   "up",
+   "right",
+   "down",
+   "left",
+   "down",
+   "right",
+   "up",
+   "left",
+   "down",
+   "right"
+  ]
+ },
+ {
+  "id": "day43",
+  "w": 5,
+  "h": 5,
+  "rows": [
+   ".p.#.",
+   ".....",
+   "..g#Y",
+   ".B.R.",
+   ".#B.."
+  ],
+  "par": 5,
+  "solution": [
+   "left",
+   "down",
+   "left",
+   "up",
+   "right"
+  ]
+ },
+ {
+  "id": "day44",
+  "w": 5,
+  "h": 5,
+  "rows": [
+   "..y.#",
+   "..B..",
+   "...R.",
+   "#.p..",
+   "...Y#"
+  ],
+  "par": 6,
+  "solution": [
+   "right",
+   "up",
+   "left",
+   "right",
+   "down",
+   "left"
+  ]
+ },
+ {
+  "id": "day45",
+  "w": 5,
+  "h": 5,
+  "rows": [
+   "Y##.p",
+   "..B..",
+   ".R...",
+   "bB.#y",
+   "...#R"
+  ],
+  "par": 6,
+  "solution": [
+   "left",
+   "right",
+   "up",
+   "down",
+   "right",
+   "down"
+  ]
+ },
+ {
+  "id": "day46",
+  "w": 6,
+  "h": 6,
+  "rows": [
+   ".#.Y.o",
+   "....Y.",
+   "y.o...",
+   "R.....",
+   ".Y..R.",
+   "#Y.#.."
+  ],
+  "par": 7,
+  "solution": [
+   "down",
+   "left",
+   "up",
+   "left",
+   "down",
+   "right",
+   "up"
+  ]
+ },
+ {
+  "id": "day47",
+  "w": 6,
+  "h": 6,
+  "rows": [
+   ".R..rp",
+   "..#YR.",
+   "o#.Y.p",
+   "..B#R.",
+   "...B##",
+   "#.B..R"
+  ],
+  "par": 9,
+  "solution": [
+   "up",
+   "right",
+   "up",
+   "left",
+   "down",
+   "up",
+   "right",
+   "up",
+   "right"
+  ]
+ },
+ {
+  "id": "day48",
+  "w": 7,
+  "h": 7,
+  "rows": [
+   "..oY.R#",
+   "r....o.",
+   "Y.#.B..",
+   "...R##.",
+   "R..#...",
+   "Y.#b...",
+   "....#.."
+  ],
+  "par": 10,
+  "solution": [
+   "right",
+   "down",
+   "up",
+   "right",
+   "down",
+   "left",
+   "up",
+   "left",
+   "down",
+   "left"
+  ]
+ },
+ {
+  "id": "day49",
+  "w": 7,
+  "h": 7,
+  "rows": [
+   "bB..#..",
+   "...o...",
+   "B..B.R#",
+   "...#...",
+   "YR..R#.",
+   "..pRp.#",
+   ".#..##."
+  ],
+  "par": 10,
+  "solution": [
+   "up",
+   "down",
+   "right",
+   "up",
+   "left",
+   "up",
+   "right",
+   "down",
+   "left",
+   "down"
+  ]
+ },
+ {
+  "id": "day50",
+  "w": 5,
+  "h": 5,
+  "rows": [
+   ".r..R",
+   ".#...",
+   "Y...o",
+   "..#.R",
+   "..R.."
+  ],
+  "par": 4,
+  "solution": [
+   "left",
+   "right",
+   "down",
+   "up"
+  ]
+ },
+ {
+  "id": "day51",
+  "w": 5,
+  "h": 5,
+  "rows": [
+   "Yo...",
+   ".R...",
+   "....B",
+   "##p#.",
+   "#..#R"
+  ],
+  "par": 6,
+  "solution": [
+   "down",
+   "left",
+   "up",
+   "right",
+   "left",
+   "down"
+  ]
+ },
+ {
+  "id": "day52",
+  "w": 5,
+  "h": 5,
+  "rows": [
+   "Y#.Y.",
+   "YyooR",
+   "....#",
+   ".Y...",
+   "...R#"
+  ],
+  "par": 6,
+  "solution": [
+   "right",
+   "down",
+   "right",
+   "up",
+   "left",
+   "down"
+  ]
+ },
+ {
+  "id": "day53",
+  "w": 6,
+  "h": 6,
+  "rows": [
+   ".RYy..",
+   "..#.p.",
+   ".##.RR",
+   "......",
+   "#B....",
+   "..r..."
+  ],
+  "par": 7,
+  "solution": [
+   "right",
+   "up",
+   "left",
+   "down",
+   "right",
+   "down",
+   "left"
+  ]
+ },
+ {
+  "id": "day54",
+  "w": 6,
+  "h": 6,
+  "rows": [
+   "Y....o",
+   "#....R",
+   "..p.R.",
+   "##.RR.",
+   ".#B..#",
+   ".p...B"
+  ],
+  "par": 9,
+  "solution": [
+   "left",
+   "down",
+   "up",
+   "right",
+   "up",
+   "right",
+   "down",
+   "left",
+   "right"
+  ]
+ },
+ {
+  "id": "day55",
+  "w": 7,
+  "h": 7,
+  "rows": [
+   ".Y##RY.",
+   "#..o...",
+   ".Y.....",
+   ".....B.",
+   "o......",
+   "b.#.YR.",
+   "...o#RR"
+  ],
+  "par": 10,
+  "solution": [
+   "left",
+   "down",
+   "left",
+   "up",
+   "left",
+   "down",
+   "left",
+   "up",
+   "left",
+   "down"
+  ]
+ },
+ {
+  "id": "day56",
+  "w": 7,
+  "h": 7,
+  "rows": [
+   "b...g..",
+   "R..R..Y",
+   "#Y.....",
+   "#....Bg",
+   "..o....",
+   ".B.#Y..",
+   ".#.#.B."
+  ],
+  "par": 13,
+  "solution": [
+   "left",
+   "down",
+   "right",
+   "up",
+   "down",
+   "left",
+   "up",
+   "right",
+   "down",
+   "left",
+   "up",
+   "left",
+   "up"
+  ]
+ },
+ {
+  "id": "day57",
+  "w": 5,
+  "h": 5,
+  "rows": [
+   ".R...",
+   "..#.b",
+   "#...B",
+   ".....",
+   "Y..o."
+  ],
+  "par": 4,
+  "solution": [
+   "up",
+   "down",
+   "left",
+   "right"
+  ]
+ },
+ {
+  "id": "day58",
+  "w": 5,
+  "h": 5,
+  "rows": [
+   "#R.r#",
+   "p...R",
+   ".#Y.#",
+   "R..#.",
+   ".y..B"
+  ],
+  "par": 5,
+  "solution": [
+   "right",
+   "left",
+   "up",
+   "down",
+   "left"
+  ]
+ },
+ {
+  "id": "day59",
+  "w": 5,
+  "h": 5,
+  "rows": [
+   "..#..",
+   ".R..#",
+   "#.B.B",
+   "pp.bR",
+   "Y##B."
+  ],
+  "par": 7,
+  "solution": [
+   "up",
+   "down",
+   "left",
+   "right",
+   "up",
+   "left",
+   "down"
+  ]
+ },
+ {
+  "id": "day60",
+  "w": 6,
+  "h": 6,
+  "rows": [
+   "....Bg",
+   "#....o",
+   "RyYY..",
+   ".....#",
+   "..#...",
+   "Y.Y.#Y"
+  ],
+  "par": 7,
+  "solution": [
+   "up",
+   "right",
+   "up",
+   "down",
+   "left",
+   "up",
+   "right"
+  ]
+ }
+]
