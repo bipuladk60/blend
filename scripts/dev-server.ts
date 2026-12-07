@@ -14,6 +14,8 @@ import { replay, type Action } from '../src/shared/rules/replay';
 import { puzzleForDay } from '../src/shared/vault';
 
 const PORT = Number(process.env.HARNESS_PORT ?? 3012);
+/** Set HARNESS_HOST=0.0.0.0 to reach the harness from a phone on the same network. */
+const HOST = process.env.HARNESS_HOST ?? '127.0.0.1';
 const ROOT = join(import.meta.dirname, '..', 'dist', 'client');
 const TYPES: Record<string, string> = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.glb': 'model/gltf-binary', '.hdr': 'application/octet-stream', '.png': 'image/png', '.json': 'application/json', '.woff2': 'font/woff2', '.map': 'application/json' };
 const solves = new Map<string, number>(); // `${user}:${day}` -> first moves
@@ -82,4 +84,4 @@ createServer((req, res) => {
   }
   res.writeHead(200, { 'content-type': TYPES[extname(path)] ?? 'application/octet-stream' });
   createReadStream(path).pipe(res);
-}).listen(PORT, '127.0.0.1', () => console.log(`dev server on http://127.0.0.1:${PORT}`));
+}).listen(PORT, HOST, () => console.log(`dev server on http://${HOST}:${PORT}`));
