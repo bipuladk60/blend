@@ -2,9 +2,10 @@ import * as THREE from 'three';
 import { WEEKDAY_NAMES, weekdayOf } from '../shared/day';
 import { parsePuzzle, type Puzzle } from '../shared/puzzle';
 import type { Action } from '../shared/rules/replay';
-import type { StateResponse } from '../shared/api';
+import type { SolveResponse, StateResponse } from '../shared/api';
+import type { Color } from '../shared/rules/types';
 import { WARMUP } from '../shared/vault';
-import { createAnimator } from './game/anim';
+import { createAnimator, ease } from './game/anim';
 import { api } from './game/api';
 import { buildBoard, type Board } from './game/board';
 import { loadProps, type Props } from './game/props';
@@ -12,14 +13,14 @@ import { createMeshBlobs } from './game/blobs-mesh';
 import { createLiquid, type Liquid } from './game/liquid';
 import { createAudio } from './game/audio';
 import { createFx } from './game/fx';
-import { haptic } from './game/motion';
+import { haptic, reducedMotion } from './game/motion';
 import { tierSettings } from './game/quality';
 import { showResult } from './game/result';
 import { fillOrder } from '../shared/rules/fills';
 import { createController, type Controller } from './game/controller';
 import { createHud } from './game/hud';
 import { attachInput } from './game/input';
-import { DOWNGRADE_WINDOW, pickTier, shouldDowngrade, type Tier } from './game/quality';
+import { BENCH_MIN_FRAMES, DOWNGRADE_WINDOW, shouldDowngrade, tierFromBench, type Tier } from './game/quality';
 import { createStage } from './game/stage';
 
 function must<T>(x: T | null, what: string): T {
@@ -126,12 +127,28 @@ const hud = createHud(hudRoot, {
 
 function load(p: Puzzle, onSolved: (actions: Action[], moves: number) => void) {
   board?.dispose();
+  fx.clear();
+  setLift(0);
   const s = parsePuzzle(p);
   stage.fit(s.w, s.h);
   liquid?.fit(s.w, s.h);
   if (!props) throw new Error('props not loaded');
   board = buildBoard(stage, s, props);
   blobs.reset(s);
+  if (!reducedMotion()) {
+    const g = board.group;
+    g.position.y = -0.5;
+    g.scale.setScalar(0.94);
+    anim.tween({
+      dur: 560,
+      ease: ease.outCubic,
+      update: (t) => {
+        g.position.y = -0.5 * (1 - t);
+        g.scale.setScalar(0.94 + 0.06 * t);
+      },
+    });
+    blobs.enter(260);
+  }
   hud.setPar(p.par);
   hud.setMoves(0);
   dropsThisPuzzle = 0;
@@ -170,39 +187,95 @@ attachInput(canvas, {
   onRestart: () => controller?.restart(),
 });
 
-function playDaily(st: StateResponse) {
+/** Ease the board up (or back) so it stays visible above the result sheet. */
+function setLift(to: number) {
+  if (reducedMotion() || to === lift) {
+    lift = to;
+    stage.setLift(to);
+    markDirty();
+    return;
+  }
+  const from = lift;
+  lift = to;
+  anim.tween({ dur: 650, ease: ease.inOutCubic, update: (t) => stage.setLift(from + (to - from) * t) });
+}
+let lift = 0;
+
+function openResult(st: StateResponse, r: SolveResponse, fills: Color[], practice: boolean) {
+  hud.hide();
+  setLift(0.3);
+  closeResult?.();
+  closeResult = showResult(
+    resultRoot,
+    {
+      day: st.day,
+      weekday: WEEKDAY_NAMES[weekdayOf(st.day)],
+      result: r,
+      fills,
+      loggedIn: st.username != null,
+      commented: r.user.commented,
+      practice,
+      msUntilNext: st.msUntilNext,
+    },
+    {
+      onComment: () => api.comment(st.day).then((c) => c.already),
+      onRetry: () => {
+        closeResult?.();
+        closeResult = null;
+        hudRoot.classList.remove('hidden');
+        playDaily({ ...st, user: r.user }, true);
+      },
+    },
+  );
+}
+
+/** A solved day reopens on the player's recorded result; `replay` starts a practice board instead. */
+function playDaily(st: StateResponse, replay = false) {
   hud.setTitle(st.day, WEEKDAY_NAMES[weekdayOf(st.day)]);
-  const practice = st.user.firstMoves != null;
+  const first = st.user.firstMoves;
+  const practice = first != null;
   hud.setMode(practice ? 'practice' : 'play');
   load(st.puzzle, (actions) => {
     const start = parsePuzzle(st.puzzle);
     const saved = api.solve({ day: st.day, actions });
     void Promise.all([saved, celebrate()])
-      .then(([r]) => {
-        hud.hide();
-        closeResult = showResult(
-          resultRoot,
-          {
-            day: st.day,
-            weekday: WEEKDAY_NAMES[weekdayOf(st.day)],
-            result: r,
-            fills: fillOrder(start, actions),
-            loggedIn: st.username != null,
-            practice: practice || !r.firstClear,
-            msUntilNext: st.msUntilNext,
-          },
-          {
-            onComment: () => api.comment(st.day).then((c) => c.already),
-            onRetry: () => {
-              closeResult?.();
-              closeResult = null;
-              hudRoot.classList.remove('hidden');
-              playDaily({ ...st, user: { ...st.user, firstMoves: r.user.firstMoves } });
-            },
-          },
-        );
-      })
+      .then(([r]) => openResult(st, r, practice ? fillOrder(start, actions) : r.user.fills, practice || !r.firstClear))
       .catch((e: unknown) => hud.hint(e instanceof Error ? e.message : 'Could not save your result', 4000));
+  });
+  if (first != null && !replay) {
+    const recorded: SolveResponse = {
+      moves: first,
+      par: st.puzzle.par,
+      perfect: first === st.puzzle.par,
+      firstClear: false,
+      user: st.user,
+      streak: st.streak,
+      stats: st.stats,
+    };
+    // Show the board as the player left it: every socket filled, the paint used up.
+    const start = parsePuzzle(st.puzzle);
+    const solved = { ...start, blobs: [], cells: start.cells.map((c) => (c.kind === 'socket' ? { ...c, filled: true } : c)) };
+    board?.sync(solved);
+    blobs.reset(solved);
+    openResult(st, recorded, st.user.fills, false);
+  }
+}
+
+/** Sink the current tray and shrink its paint away before the next board rises in. */
+function exitBoard(): Promise<void> {
+  const g = board?.group;
+  if (!g || reducedMotion()) return Promise.resolve();
+  return new Promise((resolve) => {
+    anim.tween({
+      dur: 320,
+      ease: ease.inQuad,
+      update: (t) => {
+        g.position.y = -0.6 * t;
+        g.scale.setScalar(1 - 0.06 * t);
+      },
+      done: resolve,
+    });
+    blobs.reset({ ...(controller?.state ?? parsePuzzle(WARMUP)), blobs: [] }, true);
   });
 }
 
@@ -211,7 +284,9 @@ function playWarmup(then: () => void) {
   hud.setTitle(0, 'Warm-up');
   load(WARMUP, () => {
     hud.hint('Nice. Now today’s puzzle!', 1600);
-    void celebrate().then(then);
+    void celebrate()
+      .then(() => exitBoard())
+      .then(then);
   });
   hud.hint('Swipe to slide all the paint', 0);
 }
@@ -275,19 +350,21 @@ window.addEventListener('resize', () => {
   markDirty();
 });
 
-/** Render the real scene for ~1.2 s behind the boot screen and choose a tier from the measured frame time. */
+/** Render the real scene behind the boot screen until 30 frames after warm-up (or 3 s), then choose a tier. */
 async function benchmark(): Promise<void> {
   if (isForced(forcedTier) || !probe) return;
+  const WARM = 10;
   benching = true;
   perf.frames.length = 0;
-  await anim.wait(1200);
-  const sample = perf.frames.slice(10);
+  const started = performance.now();
+  while (perf.frames.length < WARM + BENCH_MIN_FRAMES && performance.now() - started < 3000) {
+    await new Promise((r) => requestAnimationFrame(r));
+  }
   benching = false;
-  if (sample.length < 10) return;
+  const sample = perf.frames.slice(WARM);
+  const tier = tierFromBench(sample, { maxTextureSize, isMobile });
   const sorted = [...sample].sort((a, b) => a - b);
-  const median = sorted[Math.floor(sorted.length / 2)] ?? 16;
-  const tier = pickTier({ maxTextureSize, isMobile, benchFrameMs: median });
-  Object.assign(perf, { benchMedianMs: median, bootTier: tier });
+  Object.assign(perf, { benchMedianMs: sorted[Math.floor(sorted.length / 2)] ?? null, benchFrames: sample.length, bootTier: tier });
   if (tier !== stage.tier) setTierAll(tier);
 }
 

@@ -16,11 +16,13 @@ export type Stage = {
   cellToWorld(x: number, y: number, out?: THREE.Vector3): THREE.Vector3;
   fit(w: number, h: number): void;
   resize(): void;
+  /** Shift the rendered image up by this fraction of the viewport height (0 = centered), e.g. to sit the board above the result sheet. */
+  setLift(fraction: number): void;
   setTier(t: Tier): void;
   dispose(): void;
 };
 
-const TILT = THREE.MathUtils.degToRad(46);
+const TILT = THREE.MathUtils.degToRad(40);
 
 export function createStage(canvas: HTMLCanvasElement, tier: Tier): Stage {
   const s = tierSettings(tier, window.devicePixelRatio || 1);
@@ -58,6 +60,7 @@ export function createStage(canvas: HTMLCanvasElement, tier: Tier): Stage {
 
   const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 100);
   let board = { w: 5, h: 5 };
+  let lift = 0;
 
   const camBase = new THREE.Vector3();
   const lookAt = new THREE.Vector3(0, -0.15, 0.25);
@@ -100,7 +103,13 @@ export function createStage(canvas: HTMLCanvasElement, tier: Tier): Stage {
       camBase.set(0, Math.sin(TILT) * dist, Math.cos(TILT) * dist);
       camera.position.copy(camBase);
       camera.lookAt(lookAt);
+      if (lift > 0) camera.setViewOffset(width, height, 0, lift * height, width, height);
+      else camera.clearViewOffset();
       camera.updateProjectionMatrix();
+    },
+    setLift(fraction) {
+      lift = fraction;
+      stage.resize();
     },
     setTier(t) {
       const ns = tierSettings(t, window.devicePixelRatio || 1);

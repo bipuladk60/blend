@@ -13,6 +13,8 @@ export type Fx = {
   ring(at: THREE.Vector3, color: Color): void;
   finale(colors: Color[], sockets: THREE.Vector3[], onPulse: (i: number) => void): Promise<void>;
   update(dtMs: number): void;
+  /** Drop every live particle and stop any shake (a new board is loading). */
+  clear(): void;
   /** True while particles fly or the camera shakes. */
   readonly active: boolean;
   setBudget(n: number): void;
@@ -169,6 +171,12 @@ export function createFx(stage: Stage, anim: Animator, budget: number): Fx {
         stage.camBase.z * k + s * Math.sin(shakeT * 43.3 + 2.1),
       );
       stage.camera.lookAt(stage.lookAt);
+    },
+    clear() {
+      for (const d of drops) d.alive = false;
+      mesh.count = 0;
+      trauma = 0;
+      push = 0;
     },
     setBudget(n) {
       limit = Math.min(MAX, n);

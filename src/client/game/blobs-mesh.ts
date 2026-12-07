@@ -35,7 +35,14 @@ type View = {
 
 const DIR_VEC: Record<Dir, [number, number]> = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
 
-export type MeshBlobs = BlobRenderer & { update(): void; dispose(): void; samples(): BlobSample[]; setVisible(v: boolean): void };
+export type MeshBlobs = BlobRenderer & {
+  update(): void;
+  dispose(): void;
+  samples(): BlobSample[];
+  setVisible(v: boolean): void;
+  /** Pop every blob in from nothing, staggered, starting after `delay` ms. */
+  enter(delay: number): void;
+};
 
 export function createMeshBlobs(stage: Stage, board: () => Board, anim: Animator, fx: BlobFx = {}): MeshBlobs {
   const geo = new THREE.SphereGeometry(BLOB_R, 48, 32);
@@ -290,8 +297,17 @@ export function createMeshBlobs(stage: Stage, board: () => Board, anim: Animator
     }
   };
 
+  const enter = (delay: number) => {
+    if (reducedMotion()) return;
+    [...views.values()].forEach((v, i) => {
+      v.size = 0;
+      anim.tween({ dur: 420, delay: delay + i * 55, ease: ease.outBack, update: (t) => (v.size = Math.max(0, t)) });
+    });
+  };
+
   return {
     reset,
+    enter,
     play,
     samples,
     setVisible,
