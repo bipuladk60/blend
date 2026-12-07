@@ -1,86 +1,144 @@
+:root {
+  --ink: #1d1b22;
+  --ink-2: #6b6672;
+  --font: ui-rounded, 'SF Pro Rounded', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
 * {
   box-sizing: border-box;
+}
+html,
+body {
   margin: 0;
-  padding: 0;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica,
-    Arial, sans-serif;
-  color: #000000;
+  height: 100%;
+  overflow: hidden;
+  font-family: var(--font);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  background:
+    radial-gradient(90% 80% at 100% 0%, #f2e8fb 0%, rgba(242, 232, 251, 0) 60%),
+    radial-gradient(80% 80% at 0% 100%, #fdeee0 0%, rgba(253, 238, 224, 0) 60%),
+    #fbf7f2;
 }
-
-.app {
-  display: flex;
-  position: relative;
-  flex-direction: column;
-  justify-content: center;
+.card {
+  height: 100%;
+  display: grid;
+  grid-template-columns: 1fr minmax(0, 46%);
   align-items: center;
-  height: 100vh;
-  margin: 0;
-  gap: 16px;
+  gap: 14px;
+  padding: 16px 18px;
 }
-
-.snoo {
-  object-fit: contain;
-  width: 50%;
-  max-width: 250px;
-  margin: 0 auto;
-}
-
-.content {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+.info {
+  display: grid;
   gap: 8px;
+  align-content: center;
+  min-width: 0;
 }
-
-.title {
-  font-size: 1.5em;
-  font-weight: bold;
-  text-align: center;
-}
-
-.description {
-  font-size: 1em;
-  text-align: center;
-  color: #5c6c74;
-}
-
-.code {
-  background-color: #e5ebee;
-  padding: 2px 4px;
-  border-radius: 4px;
-}
-
-.start-button {
-  background-color: #d93900;
-  color: #ffffff;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+.wordmark {
+  margin: 0;
+  font-size: clamp(30px, 9vw, 44px);
+  font-weight: 800;
+  letter-spacing: -0.04em;
   line-height: 1;
-  border: none;
-  padding: 6px 16px;
-  height: 28px;
-  font-size: 1.1em;
-  border-radius: 12px;
-  cursor: pointer;
-  transition: background-color 0.2s ease;
+  background: linear-gradient(92deg, #ff3b4e 0%, #ff8a1f 30%, #ffc629 48%, #1fc77a 66%, #2f6bff 84%, #9a5bff 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
-
-.footer {
-  position: absolute;
-  bottom: 16px;
-  left: 50%;
-  transform: translateX(-50%);
+.meta {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 650;
+  color: var(--ink-2);
+}
+.pitch {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.35;
+}
+.row {
   display: flex;
-  gap: 12px;
-  font-size: 0.8em;
-  color: #666666;
+  flex-wrap: wrap;
+  gap: 6px;
 }
-
-.docs-link {
+.chip {
+  font-size: 13px;
+  font-weight: 650;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(29, 27, 34, 0.06);
+}
+.chip.streak {
+  background: #fff1e4;
+  color: #c4580a;
+}
+.play {
+  justify-self: start;
+  margin-top: 4px;
+  font: inherit;
+  font-size: 17px;
+  font-weight: 750;
+  color: #fff;
+  border: none;
+  border-radius: 999px;
+  min-height: 48px;
+  padding: 0 30px;
+  background: linear-gradient(100deg, #ff3b4e, #ff8a1f 45%, #9a5bff);
+  box-shadow: 0 10px 24px -10px rgba(255, 59, 78, 0.6);
   cursor: pointer;
+  transition: transform 0.18s cubic-bezier(0.2, 1.4, 0.4, 1);
 }
-
-.divider {
-  color: rgba(0, 0, 0, 0.1);
+.play:active {
+  transform: scale(0.96);
+}
+.preview {
+  display: grid;
+  place-items: center;
+  perspective: 700px;
+}
+.tray {
+  --w: 5;
+  width: 100%;
+  max-width: 230px;
+  display: grid;
+  grid-template-columns: repeat(var(--w), 1fr);
+  gap: 4px;
+  padding: 8px;
+  border-radius: 16px;
+  background: #f3efe9;
+  box-shadow: 0 1px 0 #fff inset, 0 18px 30px -18px rgba(29, 27, 34, 0.4);
+  transform: rotateX(28deg);
+}
+.c {
+  aspect-ratio: 1;
+  border-radius: 22%;
+  background: #ebe5dd;
+  display: grid;
+  place-items: center;
+}
+.c.stone {
+  background: linear-gradient(160deg, #e3d8cb, #cbbdad);
+  box-shadow: 0 3px 0 #b9a998;
+}
+.c.socket {
+  background: #ebe5dd radial-gradient(circle, #d9d0c4 0 38%, var(--c) 40% 52%, transparent 54%);
+}
+.blob {
+  width: 78%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 30%, rgba(255, 255, 255, 0.9) 0 10%, transparent 28%), var(--c);
+  box-shadow: inset 0 -4px 6px rgba(0, 0, 0, 0.14), 0 4px 6px -2px rgba(0, 0, 0, 0.25);
+}
+@media (max-height: 260px) {
+  .pitch {
+    display: none;
+  }
+}
+@media (max-width: 340px) {
+  .card {
+    grid-template-columns: 1fr;
+  }
+  .preview {
+    display: none;
+  }
 }
