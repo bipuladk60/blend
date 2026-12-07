@@ -3,6 +3,8 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { HDRLoader } from 'three/addons/loaders/HDRLoader.js';
 import { tierSettings, type Tier } from './quality';
 
+export type Region = { left: number; top: number; right: number; bottom: number };
+
 export type Stage = {
   renderer: THREE.WebGLRenderer;
   scene: THREE.Scene;
@@ -16,8 +18,8 @@ export type Stage = {
   cellToWorld(x: number, y: number, out?: THREE.Vector3): THREE.Vector3;
   fit(w: number, h: number): void;
   resize(): void;
-  /** Shift the rendered image up by this fraction of the viewport height (0 = centered), e.g. to sit the board above the result sheet. */
-  setLift(fraction: number): void;
+  /** Fit the board into this part of the viewport (CSS px), e.g. the space the result sheet leaves; null = whole viewport. */
+  setRegion(r: Region | null): void;
   setTier(t: Tier): void;
   dispose(): void;
 };
@@ -60,7 +62,7 @@ export function createStage(canvas: HTMLCanvasElement, tier: Tier): Stage {
 
   const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 100);
   let board = { w: 5, h: 5 };
-  let lift = 0;
+  let region: Region | null = null;
 
   const camBase = new THREE.Vector3();
   const lookAt = new THREE.Vector3(0, -0.15, 0.25);
@@ -91,24 +93,35 @@ export function createStage(canvas: HTMLCanvasElement, tier: Tier): Stage {
       const height = canvas.clientHeight || window.innerHeight;
       renderer.setSize(width, height, false);
       camera.aspect = width / height;
-      // Fit the tray (board + frame) with a margin, whichever axis binds.
+      // Fit the tray (board + frame) into the region with a margin, whichever axis binds.
+      const r = region ?? { left: 0, top: 0, right: width, bottom: height };
+      const fx = Math.max(0.2, (r.right - r.left) / width);
+      const fy = Math.max(0.2, (r.bottom - r.top) / height);
       const spanX = board.w + 0.9;
       const spanZ = board.h + 0.9;
       const vfov = THREE.MathUtils.degToRad(camera.fov);
       const hfov = 2 * Math.atan(Math.tan(vfov / 2) * camera.aspect);
       const projZ = spanZ * Math.sin(TILT) + 0.8 * Math.cos(TILT);
-      const distX = (spanX / 2) / Math.tan(hfov / 2) / 0.96;
-      const distZ = (projZ / 2) / Math.tan(vfov / 2) / 0.8;
+      // A region narrower than the screen (beside a docked sheet) needs a looser margin: the tray's near edge
+      // flares wider in perspective. A full-width region (between HUD rows, or above a sheet) already excludes the chrome.
+      const docked = fx < 0.99;
+      const mx = docked ? 0.8 : 0.96;
+      const my = docked ? 0.78 : region ? 0.94 : 0.8;
+      const distX = (spanX / 2) / Math.tan(hfov / 2) / (mx * fx);
+      const distZ = (projZ / 2) / Math.tan(vfov / 2) / (my * fy);
       const dist = Math.max(distX, distZ);
       camBase.set(0, Math.sin(TILT) * dist, Math.cos(TILT) * dist);
       camera.position.copy(camBase);
       camera.lookAt(lookAt);
-      if (lift > 0) camera.setViewOffset(width, height, 0, lift * height, width, height);
+      // Slide the image so the board's center lands on the region's center.
+      const ox = width / 2 - (r.left + r.right) / 2;
+      const oy = height / 2 - (r.top + r.bottom) / 2;
+      if (ox !== 0 || oy !== 0) camera.setViewOffset(width, height, ox, oy, width, height);
       else camera.clearViewOffset();
       camera.updateProjectionMatrix();
     },
-    setLift(fraction) {
-      lift = fraction;
+    setRegion(next) {
+      region = next;
       stage.resize();
     },
     setTier(t) {

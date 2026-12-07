@@ -21,7 +21,7 @@ import { createController, type Controller } from './game/controller';
 import { createHud } from './game/hud';
 import { attachInput } from './game/input';
 import { BENCH_MIN_FRAMES, DOWNGRADE_WINDOW, shouldDowngrade, tierFromBench, type Tier } from './game/quality';
-import { createStage } from './game/stage';
+import { createStage, type Region } from './game/stage';
 
 function must<T>(x: T | null, what: string): T {
   if (x === null) throw new Error(`missing ${what}`);
@@ -128,7 +128,8 @@ const hud = createHud(hudRoot, {
 function load(p: Puzzle, onSolved: (actions: Action[], moves: number) => void) {
   board?.dispose();
   fx.clear();
-  setLift(0);
+  region = null;
+  stage.setRegion(playRegion());
   const s = parsePuzzle(p);
   stage.fit(s.w, s.h);
   liquid?.fit(s.w, s.h);
@@ -187,23 +188,53 @@ attachInput(canvas, {
   onRestart: () => controller?.restart(),
 });
 
-/** Ease the board up (or back) so it stays visible above the result sheet. */
-function setLift(to: number) {
-  if (reducedMotion() || to === lift) {
-    lift = to;
-    stage.setLift(to);
+/** Ease the board into `to` (a viewport region, or null for the whole screen). */
+let region: Region | null = null;
+function frameBoard(to: Region | null) {
+  const full = playRegion;
+  const from = region ?? full();
+  const target = to ?? full();
+  region = to;
+  if (reducedMotion()) {
+    stage.setRegion(to ?? playRegion());
     markDirty();
     return;
   }
-  const from = lift;
-  lift = to;
-  anim.tween({ dur: 650, ease: ease.inOutCubic, update: (t) => stage.setLift(from + (to - from) * t) });
+  const mix = (t: number): Region => ({
+    left: from.left + (target.left - from.left) * t,
+    top: from.top + (target.top - from.top) * t,
+    right: from.right + (target.right - from.right) * t,
+    bottom: from.bottom + (target.bottom - from.bottom) * t,
+  });
+  anim.tween({ dur: 600, ease: ease.inOutCubic, update: (t) => stage.setRegion(mix(t)), done: () => stage.setRegion(to ?? playRegion()) });
 }
-let lift = 0;
 
-function openResult(st: StateResponse, r: SolveResponse, fills: Color[], practice: boolean) {
+/** The space between the HUD's score and its buttons, where the board lives during play. */
+function playRegion(): Region {
+  const w = canvas.clientWidth;
+  const h = canvas.clientHeight;
+  const score = hudRoot.querySelector('.hud-score')?.getBoundingClientRect();
+  const bottom = hudRoot.querySelector('.hud-bottom')?.getBoundingClientRect();
+  const top = score && score.height > 0 ? score.bottom + 8 : 0;
+  const low = bottom && bottom.height > 0 ? bottom.top - 8 : h;
+  return low - top > h * 0.4 ? { left: 0, top, right: w, bottom: low } : { left: 0, top: 0, right: w, bottom: h };
+}
+
+/** Mirrors the docked-sheet media query in game.css. */
+const DOCKED = matchMedia('(min-width: 720px) and (min-aspect-ratio: 1/1)');
+
+/** The space the result sheet leaves: beside it when docked (wide screens), above it otherwise. */
+function regionBesideSheet(): Region | null {
+  const sheet = resultRoot.querySelector<HTMLElement>('.sheet');
+  if (!sheet) return null;
+  const w = canvas.clientWidth;
+  const h = canvas.clientHeight;
+  if (DOCKED.matches) return { left: 0, top: 0, right: sheet.offsetLeft - 16, bottom: h };
+  return { left: 0, top: 8, right: w, bottom: Math.max(h * 0.18, sheet.offsetTop - 8) };
+}
+
+function openResult(st: StateResponse, r: SolveResponse, fills: Color[], practice: boolean, reopened = false) {
   hud.hide();
-  setLift(0.3);
   closeResult?.();
   closeResult = showResult(
     resultRoot,
@@ -215,6 +246,7 @@ function openResult(st: StateResponse, r: SolveResponse, fills: Color[], practic
       loggedIn: st.username != null,
       commented: r.user.commented,
       practice,
+      reopened,
       msUntilNext: st.msUntilNext,
     },
     {
@@ -223,10 +255,12 @@ function openResult(st: StateResponse, r: SolveResponse, fills: Color[], practic
         closeResult?.();
         closeResult = null;
         hudRoot.classList.remove('hidden');
+        hudRoot.inert = false;
         playDaily({ ...st, user: r.user }, true);
       },
     },
   );
+  frameBoard(regionBesideSheet());
 }
 
 /** A solved day reopens on the player's recorded result; `replay` starts a practice board instead. */
@@ -257,8 +291,14 @@ function playDaily(st: StateResponse, replay = false) {
     const solved = { ...start, blobs: [], cells: start.cells.map((c) => (c.kind === 'socket' ? { ...c, filled: true } : c)) };
     board?.sync(solved);
     blobs.reset(solved);
-    openResult(st, recorded, st.user.fills, false);
+    openResult(st, recorded, st.user.fills, false, true);
   }
+}
+
+/** Resolve once the finale's droplets have landed, or after `maxMs`. */
+async function settleParticles(maxMs: number): Promise<void> {
+  const until = performance.now() + maxMs;
+  while (fx.active && performance.now() < until) await new Promise((r) => requestAnimationFrame(r));
 }
 
 /** Sink the current tray and shrink its paint away before the next board rises in. */
@@ -267,11 +307,11 @@ function exitBoard(): Promise<void> {
   if (!g || reducedMotion()) return Promise.resolve();
   return new Promise((resolve) => {
     anim.tween({
-      dur: 320,
-      ease: ease.inQuad,
+      dur: 520,
+      ease: ease.inOutCubic,
       update: (t) => {
-        g.position.y = -0.6 * t;
-        g.scale.setScalar(1 - 0.06 * t);
+        g.position.y = -0.9 * t;
+        g.scale.setScalar(1 - 0.1 * t);
       },
       done: resolve,
     });
@@ -285,6 +325,7 @@ function playWarmup(then: () => void) {
   load(WARMUP, () => {
     hud.hint('Nice. Now today’s puzzle!', 1600);
     void celebrate()
+      .then(() => settleParticles(900))
       .then(() => exitBoard())
       .then(then);
   });
@@ -346,7 +387,8 @@ function frame() {
 stage.renderer.setAnimationLoop(frame);
 
 window.addEventListener('resize', () => {
-  stage.resize();
+  region = region ? regionBesideSheet() : null;
+  stage.setRegion(region ?? playRegion());
   markDirty();
 });
 

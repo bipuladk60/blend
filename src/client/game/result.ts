@@ -13,6 +13,8 @@ export type ResultInput = {
   /** The player already posted their result comment for this day. */
   commented: boolean;
   practice: boolean;
+  /** Opened from a saved result: show final numbers, no count-up. */
+  reopened: boolean;
   msUntilNext: number;
 };
 
@@ -98,16 +100,16 @@ export function showResult(root: HTMLElement, r: ResultInput, h: ResultHandlers)
   const calm = reducedMotion();
   const sheet = root.querySelector('.sheet');
   const tl = gsap.timeline();
-    if (calm) tl.fromTo(sheet, { opacity: 0 }, { opacity: 1, duration: 0.3 }, 0);
+  if (calm) tl.fromTo(sheet, { opacity: 0 }, { opacity: 1, duration: 0.3 }, 0);
   else {
-    tl.fromTo(sheet, { y: 60, opacity: 0, scale: 0.97 }, { y: 0, opacity: 1, scale: 1, duration: 0.7, ease: 'expo.out' }, 0.05);
-    tl.from(root.querySelectorAll('.chip'), { scale: 0, duration: 0.5, stagger: 0.07, ease: 'back.out(3)' }, 0.25);
-    tl.from(root.querySelectorAll('.res-head h2, .res-sub, .stat, .res-board, .res-actions > *, .res-next'), { y: 14, opacity: 0, duration: 0.5, stagger: 0.05, ease: 'power3.out' }, 0.2);
+    tl.fromTo(sheet, { y: 80, opacity: 0, scale: 0.97 }, { y: 0, opacity: 1, scale: 1, duration: 0.6, ease: 'expo.out' }, 0.3);
+    tl.from(root.querySelectorAll('.chip'), { scale: 0, duration: 0.5, stagger: 0.07, ease: 'back.out(3)' }, 0.5);
+    tl.from(root.querySelectorAll('.res-head h2, .res-sub, .stat, .res-board, .res-actions > *, .res-next'), { y: 14, opacity: 0, duration: 0.5, stagger: 0.05, ease: 'power3.out' }, 0.45);
   }
   root.querySelectorAll<HTMLElement>('[data-count]').forEach((el) => {
     const end = Number(el.dataset.count ?? 0);
-    const o = { v: calm ? end : 0 };
-    tl.to(o, { v: end, duration: 0.8, ease: 'power2.out', onUpdate: () => (el.textContent = String(Math.round(o.v))) }, 0.35);
+    const o = { v: calm || r.reopened ? end : 0 };
+    tl.to(o, { v: end, duration: 0.8, ease: 'power2.out', onUpdate: () => (el.textContent = String(Math.round(o.v))) }, 0.6);
   });
 
   return () => {

@@ -78,6 +78,7 @@ export function createHud(root: HTMLElement, h: { onUndo(): void; onRestart(): v
     },
     hide() {
       root.classList.add('hidden');
+      root.inert = true;
     },
   };
 }

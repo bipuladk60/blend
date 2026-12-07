@@ -85,7 +85,7 @@ export function buildBoard(stage: Stage, s: State, props: Props): Board {
     group.add(m);
   });
 
-  const glyphPlane = new THREE.PlaneGeometry(0.44, 0.44);
+  const glyphPlane = new THREE.PlaneGeometry(0.5, 0.5);
   owned.push(glyphPlane);
   type Socket = { x: number; y: number; color: Color; filled: boolean; cap: THREE.Group; rim: THREE.MeshPhysicalMaterial | null };
   const sockets: Socket[] = [];
@@ -108,7 +108,7 @@ export function buildBoard(stage: Stage, s: State, props: Props): Board {
       mesh.receiveShadow = true;
       group.add(mesh);
     }
-    const glyphMat = new THREE.MeshBasicMaterial({ map: glyphTexture(c.color), color: 0x6e655d, transparent: true, opacity: 0.7, depthWrite: false, toneMapped: false });
+    const glyphMat = new THREE.MeshBasicMaterial({ map: glyphTexture(c.color), color: new THREE.Color(PAINT[c.color]).multiplyScalar(0.55), transparent: true, opacity: 0.95, depthWrite: false, toneMapped: false });
     owned.push(glyphMat);
     const glyph = new THREE.Mesh(glyphPlane, glyphMat);
     glyph.rotation.x = -Math.PI / 2;

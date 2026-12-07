@@ -22,7 +22,7 @@ const seen = new Set<string>();
 
 function pageParams(referer: string | undefined) {
   const u = new URL(referer ?? 'http://x/');
-  return { day: u.searchParams.get('day'), user: u.searchParams.get('user') ?? 't2_dev', fresh: u.searchParams.has('fresh') };
+  return { day: u.searchParams.get('day'), user: u.searchParams.get('user') ?? 't2_dev', fresh: u.searchParams.has('fresh'), commented: u.searchParams.has('commented') };
 }
 
 createServer((req, res) => {
@@ -31,7 +31,7 @@ createServer((req, res) => {
     res.writeHead(status, { 'content-type': 'application/json' });
     res.end(JSON.stringify(body));
   };
-  const { day: dayParam, user, fresh } = pageParams(req.headers.referer);
+  const { day: dayParam, user, fresh, commented } = pageParams(req.headers.referer);
   const today = dayNumber(Date.now());
   const day = dayParam ? Number(dayParam) : today;
 
@@ -46,7 +46,7 @@ createServer((req, res) => {
       puzzle: puzzleForDay(day),
       username: user === 'anon' ? null : 'devuser',
       firstTime: first,
-      user: { firstMoves, bestMoves: firstMoves, rank: firstMoves ? 1 : null, fills: fillsFor.get(key) ?? [], commented: false },
+      user: { firstMoves, bestMoves: firstMoves, rank: firstMoves ? 1 : null, fills: fillsFor.get(key) ?? [], commented },
       streak: 4,
       stats: { solvedCount: 1287, top: [{ username: 'paintpro', moves: 5 }, { username: 'devuser', moves: 6 }] },
       msUntilNext: msUntilNextDay(Date.now()),

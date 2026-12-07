@@ -116,3 +116,14 @@ test('result comment: one claim per user per day; a released claim can be taken 
   await releaseComment('t2_c', 4);
   expect(await claimComment('t2_c', 4)).toBe(true);
 });
+
+test('reopen state carries the fill order and the commented flag', async () => {
+  const r = await submitSolve(userB, { day: 2, actions: win(2) }, at(2));
+  if (!('moves' in r)) throw new Error(r.message);
+  const before = await getState(userB, 2, at(2));
+  expect(before.user.firstMoves).toBe(puzzleForDay(2).par);
+  expect(before.user.fills.length).toBe(parsePuzzle(puzzleForDay(2)).cells.filter((c) => c.kind === 'socket').length);
+  expect(before.user.commented).toBe(false);
+  expect(await claimComment(userB.userId, 2)).toBe(true);
+  expect((await getState(userB, 2, at(2))).user.commented).toBe(true);
+});
