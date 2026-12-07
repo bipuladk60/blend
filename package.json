@@ -29,8 +29,7 @@
     "devvit": "^0.15.6",
     "gsap": "^3.15.1",
     "hono": "4.13.17",
-    "three": "^0.187.0",
-    "zzfx": "^1.4.0"
+    "three": "^0.187.0"
   },
   "devDependencies": {
     "@devvit/test": "^0.15.6",
