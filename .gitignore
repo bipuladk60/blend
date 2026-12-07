@@ -1,0 +1,10 @@
+node_modules
+.DS_Store
+dist
+.env
+coverage
+.claude/.cache
+.claude/settings.local.json
+.playwright-cli
+.impeccable/shots
+*.log

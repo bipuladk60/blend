@@ -1,0 +1,51 @@
+{
+  "private": true,
+  "name": "daily-game",
+  "version": "0.0.0",
+  "license": "BSD-3-Clause",
+  "type": "module",
+  "scripts": {
+    "build": "vite build",
+    "deploy": "npm run test:types && npm run lint && devvit upload",
+    "dev": "devvit playtest",
+    "launch": "npm run deploy && devvit publish",
+    "lint": "eslint \"src/**/*.{ts,tsx}\"",
+    "login": "devvit login",
+    "prettier": "prettier --write .",
+    "test:types": "tsc --build",
+    "test:unit": "vitest run --passWithNoTests",
+    "check": "npm run test:types && npm run lint && npm run test:unit && npm run build"
+  },
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "dependencies": {
+    "@devvit/start": "^0.15.6",
+    "@devvit/web": "^0.15.6",
+    "@hono/node-server": "2.1.6",
+    "devvit": "^0.15.6",
+    "gsap": "^3.15.1",
+    "hono": "4.13.17",
+    "pure-rand": "^8.4.2",
+    "three": "^0.187.0",
+    "zzfx": "^1.4.0"
+  },
+  "devDependencies": {
+    "@devvit/test": "^0.15.6",
+    "@eslint/js": "10.0.1",
+    "@types/node": "^24.13.3",
+    "@types/three": "^0.187.0",
+    "eslint": "10.14.0",
+    "fast-check": "^4.11.0",
+    "globals": "17.14.0",
+    "prettier": "3.9.10",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.72.2",
+    "vite": "8.3.7",
+    "vitest": "^5.1.2"
+  },
+  "allowScripts": {
+    "esbuild@0.25.9": true,
+    "protobufjs@7.6.5": true
+  }
+}
