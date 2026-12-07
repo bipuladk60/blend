@@ -1,3 +1,9 @@
+@font-face {
+  font-family: 'Nunito';
+  src: url('/fonts/nunito-var.woff2') format('woff2');
+  font-weight: 200 1000;
+  font-display: swap;
+}
 :root {
   --ink: #1d1b22;
   --ink-2: #6b6672;
@@ -8,7 +14,7 @@
   --red: #ff3b4e;
   --yellow: #ffc629;
   --blue: #2f6bff;
-  --font: ui-rounded, 'SF Pro Rounded', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font: 'Nunito', ui-rounded, 'SF Pro Rounded', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
 }
@@ -82,10 +88,15 @@ body {
   font-size: 24px;
   font-weight: 800;
   letter-spacing: -0.03em;
-  background: linear-gradient(92deg, var(--red) 0%, #ff8a1f 30%, var(--yellow) 48%, #1fc77a 66%, var(--blue) 84%, #9a5bff 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.mark {
+  width: 27px;
+  height: 18px;
+  flex: none;
 }
 .hud-day {
   font-size: 14px;
@@ -387,8 +398,8 @@ svg {
 }
 .btn.primary {
   color: #fff;
-  background: linear-gradient(100deg, #ff3b4e, #ff8a1f 45%, #9a5bff);
-  box-shadow: 0 10px 24px -10px rgba(255, 59, 78, 0.55);
+  background: #1d1b22;
+  box-shadow: 0 10px 24px -12px rgba(29, 27, 34, 0.6);
 }
 .btn.primary.done {
   background: #1fc77a;

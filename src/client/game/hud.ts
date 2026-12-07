@@ -19,7 +19,7 @@ export type Hud = {
 export function createHud(root: HTMLElement, h: { onUndo(): void; onRestart(): void; onMute(): void }): Hud {
   root.innerHTML = `
     <header class="hud-top">
-      <div class="hud-title"><span class="wordmark">Blend</span><span class="hud-day" data-day></span></div>
+      <div class="hud-title"><span class="wordmark"><svg class="mark" viewBox="0 0 30 20" aria-hidden="true"><defs><clipPath id="mk-a"><circle cx="10" cy="10" r="8.5"/></clipPath></defs><circle cx="10" cy="10" r="8.5" fill="#ff3b4e"/><circle cx="20" cy="10" r="8.5" fill="#2f6bff"/><circle cx="20" cy="10" r="8.5" fill="#9a5bff" clip-path="url(#mk-a)"/></svg>Blend</span><span class="hud-day" data-day></span></div>
       <button class="icon-btn" data-mute aria-label="Mute">${ICON.sound}</button>
     </header>
     <div class="hud-score" aria-live="polite">

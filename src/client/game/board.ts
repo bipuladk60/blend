@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import type { Color, State } from '../../shared/rules/types';
 import type { Animator } from './anim';
 import { ease } from './anim';
+import { glyphTexture } from './glyphs';
 import { PAINT } from './palette';
 import type { Piece, Props } from './props';
 import type { Stage } from './stage';
@@ -84,6 +85,8 @@ export function buildBoard(stage: Stage, s: State, props: Props): Board {
     group.add(m);
   });
 
+  const glyphPlane = new THREE.PlaneGeometry(0.44, 0.44);
+  owned.push(glyphPlane);
   type Socket = { x: number; y: number; color: Color; filled: boolean; cap: THREE.Group; rim: THREE.MeshPhysicalMaterial | null };
   const sockets: Socket[] = [];
   s.cells.forEach((c, i) => {
@@ -105,6 +108,12 @@ export function buildBoard(stage: Stage, s: State, props: Props): Board {
       mesh.receiveShadow = true;
       group.add(mesh);
     }
+    const glyphMat = new THREE.MeshBasicMaterial({ map: glyphTexture(c.color), color: 0x6e655d, transparent: true, opacity: 0.7, depthWrite: false, toneMapped: false });
+    owned.push(glyphMat);
+    const glyph = new THREE.Mesh(glyphPlane, glyphMat);
+    glyph.rotation.x = -Math.PI / 2;
+    glyph.position.set(p.x, WELL_Y + 0.006, p.z);
+    group.add(glyph);
     const cap = new THREE.Group();
     for (const prim of props.cap) {
       const mat = tinted(prim.material, c.color, false);

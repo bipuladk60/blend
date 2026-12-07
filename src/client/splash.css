@@ -1,7 +1,13 @@
+@font-face {
+  font-family: 'Nunito';
+  src: url('/fonts/nunito-var.woff2') format('woff2');
+  font-weight: 200 1000;
+  font-display: swap;
+}
 :root {
   --ink: #1d1b22;
   --ink-2: #6b6672;
-  --font: ui-rounded, 'SF Pro Rounded', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font: 'Nunito', ui-rounded, 'SF Pro Rounded', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 }
 * {
   box-sizing: border-box;
@@ -39,10 +45,15 @@ body {
   font-weight: 800;
   letter-spacing: -0.04em;
   line-height: 1;
-  background: linear-gradient(92deg, #ff3b4e 0%, #ff8a1f 30%, #ffc629 48%, #1fc77a 66%, #2f6bff 84%, #9a5bff 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.mark {
+  width: 0.9em;
+  height: 0.6em;
+  flex: none;
 }
 .meta {
   margin: 0;
@@ -82,8 +93,8 @@ body {
   border-radius: 999px;
   min-height: 48px;
   padding: 0 30px;
-  background: linear-gradient(100deg, #ff3b4e, #ff8a1f 45%, #9a5bff);
-  box-shadow: 0 10px 24px -10px rgba(255, 59, 78, 0.6);
+  background: #1d1b22;
+  box-shadow: 0 10px 24px -12px rgba(29, 27, 34, 0.6);
   cursor: pointer;
   transition: transform 0.18s cubic-bezier(0.2, 1.4, 0.4, 1);
 }
