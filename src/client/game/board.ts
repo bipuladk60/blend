@@ -1,95 +1,125 @@
 import * as THREE from 'three';
-import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import type { Color, State } from '../../shared/rules/types';
 import type { Animator } from './anim';
 import { ease } from './anim';
-import { PAINT, STAGE } from './palette';
+import { PAINT } from './palette';
+import type { Piece, Props } from './props';
 import type { Stage } from './stage';
 
 export type Board = {
   group: THREE.Group;
-  /** Animate a socket filling with paint. */
   fill(x: number, y: number, color: Color, anim: Animator, delay?: number): void;
-  /** Snap every socket to the given state (undo/restart). */
   sync(s: State): void;
   socketPositions(): { x: number; y: number; color: Color; filled: boolean }[];
+  pulse(i: number, anim: Animator): void;
   dispose(): void;
 };
 
-const porcelain = (color: string, roughness = 0.42) =>
-  new THREE.MeshPhysicalMaterial({ color, roughness, clearcoat: 0.35, clearcoatRoughness: 0.4 });
+type Placement = { x: number; z: number; rotY: number };
 
-export function buildBoard(stage: Stage, s: State): Board {
-  const group = new THREE.Group();
-  const disposables: { dispose(): void }[] = [];
-  const keep = <T extends { dispose(): void }>(x: T) => (disposables.push(x), x);
+export const WELL_Y = -0.1;
 
-  // Tray
-  const trayGeo = keep(new RoundedBoxGeometry(s.w + 0.7, 0.5, s.h + 0.7, 6, 0.3));
-  const tray = new THREE.Mesh(trayGeo, keep(porcelain(STAGE.tray, 0.5)));
-  tray.position.y = -0.31;
-  tray.receiveShadow = true;
-  group.add(tray);
-
-  // Floor tiles (instanced)
-  const tileGeo = keep(new RoundedBoxGeometry(0.94, 0.12, 0.94, 4, 0.1));
-  const floorCells = s.cells.map((c, i) => ({ c, i })).filter(({ c }) => c.kind !== 'stone');
-  const tiles = new THREE.InstancedMesh(tileGeo, keep(porcelain(STAGE.tile, 0.55)), floorCells.length);
-  tiles.receiveShadow = true;
+function instanced(piece: Piece, placements: Placement[], shadows: { cast: boolean; receive: boolean }): THREE.InstancedMesh[] {
+  if (placements.length === 0) return [];
   const m = new THREE.Matrix4();
-  const p = new THREE.Vector3();
-  floorCells.forEach(({ i }, k) => {
-    stage.cellToWorld(i % s.w, Math.floor(i / s.w), p);
-    m.makeTranslation(p.x, -0.07, p.z);
-    tiles.setMatrixAt(k, m);
-  });
-  group.add(tiles);
-
-  // Stones (instanced)
-  const stoneCells = s.cells.map((c, i) => ({ c, i })).filter(({ c }) => c.kind === 'stone');
-  if (stoneCells.length) {
-    const stoneGeo = keep(new RoundedBoxGeometry(0.9, 0.62, 0.9, 5, 0.2));
-    const stones = new THREE.InstancedMesh(stoneGeo, keep(porcelain(STAGE.stone, 0.62)), stoneCells.length);
-    stones.castShadow = true;
-    stones.receiveShadow = true;
-    stoneCells.forEach(({ i }, k) => {
-      stage.cellToWorld(i % s.w, Math.floor(i / s.w), p);
-      m.makeTranslation(p.x, 0.18, p.z);
-      stones.setMatrixAt(k, m);
+  const q = new THREE.Quaternion();
+  const one = new THREE.Vector3(1, 1, 1);
+  const up = new THREE.Vector3(0, 1, 0);
+  return piece.map(({ geometry, material, matrix }) => {
+    const im = new THREE.InstancedMesh(geometry, material, placements.length);
+    placements.forEach((p, i) => {
+      q.setFromAxisAngle(up, p.rotY);
+      im.setMatrixAt(i, m.compose(new THREE.Vector3(p.x, 0, p.z), q, one).multiply(matrix));
     });
-    group.add(stones);
-  }
+    im.castShadow = shadows.cast;
+    im.receiveShadow = shadows.receive;
+    return im;
+  });
+}
 
-  // Sockets: tinted ring, dark well, and a cap that rises when filled.
-  const ringGeo = keep(new THREE.TorusGeometry(0.32, 0.055, 16, 48));
-  const wellGeo = keep(new THREE.CylinderGeometry(0.28, 0.24, 0.05, 40));
-  const capGeo = keep(new THREE.SphereGeometry(0.3, 40, 20, 0, Math.PI * 2, 0, Math.PI / 2));
-  type Socket = { x: number; y: number; color: Color; filled: boolean; ring: THREE.Mesh; cap: THREE.Mesh; ringMat: THREE.MeshPhysicalMaterial };
+const tinted = (material: THREE.Material, color: Color, emissive: boolean): THREE.MeshPhysicalMaterial => {
+  const base = material instanceof THREE.MeshPhysicalMaterial ? material.clone() : new THREE.MeshPhysicalMaterial({ vertexColors: true });
+  base.color.set(PAINT[color]);
+  if (emissive) {
+    base.emissive.set(PAINT[color]);
+    base.emissiveIntensity = 0;
+  }
+  return base;
+};
+
+export function buildBoard(stage: Stage, s: State, props: Props): Board {
+  const group = new THREE.Group();
+  const owned: { dispose(): void }[] = [];
+  const P = new THREE.Vector3();
+  const at = (x: number, y: number, rotY = 0): Placement => {
+    stage.cellToWorld(x, y, P);
+    return { x: P.x, z: P.z, rotY };
+  };
+
+  const tiles: Placement[] = [];
+  const stones: Placement[] = [];
+  const edges: Placement[] = [];
+  const corners: Placement[] = [];
+  for (let y = 0; y < s.h; y++) {
+    for (let x = 0; x < s.w; x++) {
+      const c = s.cells[y * s.w + x];
+      if (c?.kind !== 'socket') tiles.push(at(x, y));
+      if (c?.kind === 'stone') stones.push(at(x, y));
+      if (y === 0) edges.push(at(x, y, 0));
+      if (x === 0) edges.push(at(x, y, Math.PI / 2));
+      if (y === s.h - 1) edges.push(at(x, y, Math.PI));
+      if (x === s.w - 1) edges.push(at(x, y, -Math.PI / 2));
+    }
+  }
+  corners.push(at(s.w - 1, 0, 0), at(0, 0, Math.PI / 2), at(0, s.h - 1, Math.PI), at(s.w - 1, s.h - 1, -Math.PI / 2));
+
+  const meshes = [
+    ...instanced(props.tile, tiles, { cast: false, receive: true }),
+    ...instanced(props.stone, stones, { cast: true, receive: true }),
+    ...instanced(props.frame_edge, edges, { cast: true, receive: true }),
+    ...instanced(props.frame_corner, corners, { cast: true, receive: true }),
+  ];
+  meshes.forEach((m) => {
+    owned.push({ dispose: () => m.dispose() });
+    group.add(m);
+  });
+
+  type Socket = { x: number; y: number; color: Color; filled: boolean; cap: THREE.Group; rim: THREE.MeshPhysicalMaterial | null };
   const sockets: Socket[] = [];
   s.cells.forEach((c, i) => {
     if (c.kind !== 'socket') return;
     const x = i % s.w;
     const y = Math.floor(i / s.w);
-    stage.cellToWorld(x, y, p);
-    const ringMat = keep(
-      new THREE.MeshPhysicalMaterial({ color: PAINT[c.color], roughness: 0.25, clearcoat: 1, emissive: PAINT[c.color], emissiveIntensity: 0 }),
-    );
-    const ring = new THREE.Mesh(ringGeo, ringMat);
-    ring.rotation.x = Math.PI / 2;
-    ring.position.set(p.x, 0.0, p.z);
-    const well = new THREE.Mesh(wellGeo, keep(new THREE.MeshStandardMaterial({ color: '#d9d0c4', roughness: 0.8 })));
-    well.position.set(p.x, -0.005, p.z);
-    well.receiveShadow = true;
-    const cap = new THREE.Mesh(
-      capGeo,
-      keep(new THREE.MeshPhysicalMaterial({ color: PAINT[c.color], roughness: 0.12, clearcoat: 1, clearcoatRoughness: 0.05 })),
-    );
-    cap.position.set(p.x, -0.02, p.z);
-    cap.scale.set(1, c.filled ? 0.55 : 0.001, 1);
+    const p = at(x, y);
+    let rim: THREE.MeshPhysicalMaterial | null = null;
+    for (const prim of props.socket) {
+      const isRim = prim.material.name === 'socketRim';
+      const mat = isRim ? tinted(prim.material, c.color, true) : prim.material;
+      if (isRim && mat instanceof THREE.MeshPhysicalMaterial) {
+        rim = mat;
+        owned.push(mat);
+      }
+      const mesh = new THREE.Mesh(prim.geometry, mat);
+      mesh.matrixAutoUpdate = false;
+      mesh.matrix.makeTranslation(p.x, 0, p.z).multiply(prim.matrix);
+      mesh.receiveShadow = true;
+      group.add(mesh);
+    }
+    const cap = new THREE.Group();
+    for (const prim of props.cap) {
+      const mat = tinted(prim.material, c.color, false);
+      owned.push(mat);
+      const mesh = new THREE.Mesh(prim.geometry, mat);
+      mesh.matrixAutoUpdate = false;
+      mesh.matrix.copy(prim.matrix);
+      mesh.castShadow = true;
+      cap.add(mesh);
+    }
+    cap.position.set(p.x, 0, p.z);
+    cap.scale.set(1, c.filled ? 1 : 0.001, 1);
     cap.visible = c.filled;
-    cap.castShadow = true;
-    group.add(ring, well, cap);
-    sockets.push({ x, y, color: c.color, filled: c.filled, ring, cap, ringMat });
+    group.add(cap);
+    sockets.push({ x, y, color: c.color, filled: c.filled, cap, rim });
   });
 
   stage.scene.add(group);
@@ -101,8 +131,9 @@ export function buildBoard(stage: Stage, s: State): Board {
       if (!sk) return;
       sk.filled = true;
       sk.cap.visible = true;
-      anim.tween({ dur: 520, delay, ease: ease.spring(0.5), update: (v) => sk.cap.scale.set(1, Math.max(0.001, 0.55 * v), 1) });
-      anim.tween({ dur: 900, delay, ease: ease.linear, update: (v) => (sk.ringMat.emissiveIntensity = Math.sin(v * Math.PI) * 1.4) });
+      anim.tween({ dur: 560, delay, ease: ease.spring(0.5), update: (v) => sk.cap.scale.set(1, Math.max(0.001, v), 1) });
+      const rim = sk.rim;
+      if (rim) anim.tween({ dur: 900, delay, ease: ease.linear, update: (v) => (rim.emissiveIntensity = Math.sin(v * Math.PI) * 1.2) });
     },
     sync(st) {
       for (const sk of sockets) {
@@ -110,14 +141,21 @@ export function buildBoard(stage: Stage, s: State): Board {
         const filled = c?.kind === 'socket' && c.filled;
         sk.filled = filled;
         sk.cap.visible = filled;
-        sk.cap.scale.set(1, filled ? 0.55 : 0.001, 1);
-        sk.ringMat.emissiveIntensity = 0;
+        sk.cap.scale.set(1, filled ? 1 : 0.001, 1);
+        if (sk.rim) sk.rim.emissiveIntensity = 0;
       }
     },
     socketPositions: () => sockets.map(({ x, y, color, filled }) => ({ x, y, color, filled })),
+    pulse(i, anim) {
+      const sk = sockets[i];
+      if (!sk) return;
+      const rim = sk.rim;
+      if (rim) anim.tween({ dur: 700, ease: ease.linear, update: (v) => (rim.emissiveIntensity = Math.sin(v * Math.PI) * 2) });
+      anim.tween({ dur: 600, ease: ease.linear, update: (v) => sk.cap.scale.set(1 + ease.wobble(v) * 0.1, 1 + ease.wobble(v) * 0.5, 1 + ease.wobble(v) * 0.1) });
+    },
     dispose() {
       stage.scene.remove(group);
-      disposables.forEach((d) => d.dispose());
+      owned.forEach((d) => d.dispose());
     },
   };
 }
