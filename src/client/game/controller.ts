@@ -19,6 +19,8 @@ export type ControllerHooks = {
 export type Controller = {
   swipe(d: Dir): void;
   undo(): void;
+  /** Record that the player asked for a hint (counted on the result; the board does not change). */
+  noteHint(): void;
   restart(): void;
   readonly moves: number;
   readonly actions: Action[];
@@ -48,6 +50,10 @@ export function createController(start: State, r: BlobRenderer, hooks: Controlle
     if (busy) {
       queued = a;
       r.fastForward();
+      return;
+    }
+    if (a === 'hint') {
+      actions.push('hint');
       return;
     }
     if (a === 'undo') {
@@ -93,6 +99,9 @@ export function createController(start: State, r: BlobRenderer, hooks: Controlle
   return {
     swipe: (d) => perform(d),
     undo: () => perform('undo'),
+    noteHint: () => {
+      if (!solved) actions.push('hint');
+    },
     restart: () => perform('restart'),
     get moves() {
       return moves;

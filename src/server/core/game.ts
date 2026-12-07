@@ -11,7 +11,10 @@ import { keys } from './keys';
 export type Player = { userId: string; username: string };
 
 const SCORE_SCALE = 1e10;
-const ACTIONS = new Set<string>(['up', 'down', 'left', 'right', 'undo', 'restart']);
+/** Leaderboard score: hint-free clears first, then fewer moves, then earlier. Moves never exceed MAX_ACTIONS (< 1000). */
+const HINTED = 1000;
+const score = (moves: number, hints: number, solvedAt: number) => ((hints > 0 ? HINTED : 0) + moves) * SCORE_SCALE + solvedAt;
+const ACTIONS = new Set<string>(['up', 'down', 'left', 'right', 'undo', 'restart', 'hint']);
 const EMOJI: Record<Color, string> = { R: '🔴', Y: '🟡', B: '🔵', O: '🟠', G: '🟢', P: '🟣', M: '🟤' };
 
 const err = (message: string): ErrorResponse => ({ status: 'error', message });
@@ -25,7 +28,10 @@ async function stats(day: number): Promise<DayStats> {
   const names = rows.length ? await redis.hMGet(keys.names(), rows.map((r) => r.member)) : [];
   return {
     solvedCount: num(count) ?? 0,
-    top: rows.map((r, i) => ({ username: names[i] ?? 'someone', moves: Math.floor(r.score / SCORE_SCALE) })),
+    top: rows.map((r, i) => {
+      const q = Math.floor(r.score / SCORE_SCALE);
+      return { username: names[i] ?? 'someone', moves: q % HINTED, hinted: q >= HINTED };
+    }),
   };
 }
 
@@ -41,6 +47,7 @@ async function userDay(uid: string, day: number): Promise<UserDay> {
     rank: rank == null ? null : rank + 1,
     fills: parseFills(h.fills),
     commented: h.commented === '1',
+    hints: num(h.hints) ?? 0,
   };
 }
 
@@ -58,7 +65,7 @@ async function extendStreak(uid: string, day: number): Promise<void> {
   await redis.hSet(keys.user(uid), { lastDay: String(day), streak: String(streak) });
 }
 
-const EMPTY_USER: UserDay = { firstMoves: null, bestMoves: null, rank: null, fills: [], commented: false };
+const EMPTY_USER: UserDay = { firstMoves: null, bestMoves: null, rank: null, fills: [], commented: false, hints: 0 };
 
 export async function getState(player: Player | null, postDay: number | null, now: number): Promise<StateResponse> {
   const today = dayNumber(now);
@@ -91,13 +98,14 @@ function parseActions(x: unknown): Action[] | null {
   const out: Action[] = [];
   for (const a of x) {
     if (typeof a !== 'string' || !ACTIONS.has(a)) return null;
-    if (a === 'up' || a === 'down' || a === 'left' || a === 'right' || a === 'undo' || a === 'restart') out.push(a);
+    if (a === 'up' || a === 'down' || a === 'left' || a === 'right' || a === 'undo' || a === 'restart' || a === 'hint') out.push(a);
   }
   return out;
 }
 
-export function commentText(day: number, moves: number, par: number, fills: readonly Color[]): string {
-  return `Blend #${day} · ${moves} moves (par ${par}) ${fills.map((c) => EMOJI[c]).join('')}`;
+export function commentText(day: number, moves: number, par: number, fills: readonly Color[], hints = 0): string {
+  const line = `Blend #${day} · ${moves} moves (par ${par}) ${fills.map((c) => EMOJI[c]).join('')}`;
+  return hints > 0 ? `${line} · 💡${hints} ${hints === 1 ? 'hint' : 'hints'}` : line;
 }
 
 export async function submitSolve(player: Player | null, body: unknown, now: number): Promise<SolveResponse | ErrorResponse> {
@@ -113,10 +121,10 @@ export async function submitSolve(player: Player | null, body: unknown, now: num
   const result = replay(start, actions);
   if (!result.ok) return err(result.reason);
   if (!result.solved) return err('not solved');
-  const { moves } = result;
+  const { moves, hints } = result;
 
   if (!player) {
-    return { moves, par: puzzle.par, perfect: moves === puzzle.par, firstClear: true, user: EMPTY_USER, streak: 0, stats: await stats(day) };
+    return { moves, par: puzzle.par, perfect: moves === puzzle.par && hints === 0, firstClear: true, user: { ...EMPTY_USER, hints }, streak: 0, stats: await stats(day) };
   }
 
   const uid = player.userId;
@@ -128,8 +136,8 @@ export async function submitSolve(player: Player | null, body: unknown, now: num
   if (firstClear) {
     const solvedAt = Math.floor(now / 1000);
     await Promise.all([
-      redis.hSet(udKey, { solvedAt: String(solvedAt), fills: fillOrder(start, actions).join('') }),
-      redis.zAdd(keys.leaderboard(day), { member: uid, score: moves * SCORE_SCALE + solvedAt }),
+      redis.hSet(udKey, { solvedAt: String(solvedAt), fills: fillOrder(start, actions).join(''), hints: String(hints) }),
+      redis.zAdd(keys.leaderboard(day), { member: uid, score: score(moves, hints, solvedAt) }),
       redis.incrBy(keys.solvedCount(day), 1),
       redis.hSet(keys.names(), { [uid]: player.username }),
       day === today ? extendStreak(uid, day) : Promise.resolve(),
@@ -138,7 +146,7 @@ export async function submitSolve(player: Player | null, body: unknown, now: num
 
   const [user, streak, dayStats] = await Promise.all([userDay(uid, day), currentStreak(uid, today), stats(day)]);
   const first = user.firstMoves ?? moves;
-  return { moves, par: puzzle.par, perfect: first === puzzle.par, firstClear, user, streak, stats: dayStats };
+  return { moves, par: puzzle.par, perfect: first === puzzle.par && user.hints === 0, firstClear, user, streak, stats: dayStats };
 }
 
 /** The share line for a player's first clear of a day, or null if they have not cleared it. */
@@ -146,7 +154,7 @@ export async function resultComment(uid: string, day: number): Promise<string | 
   const h = await redis.hGetAll(keys.userDay(uid, day));
   const first = num(h.firstMoves);
   if (first == null) return null;
-  return commentText(day, first, puzzleForDay(day).par, parseFills(h.fills));
+  return commentText(day, first, puzzleForDay(day).par, parseFills(h.fills), num(h.hints) ?? 0);
 }
 
 /** Reserve the one result comment a user may post per day. False if it was already taken. */

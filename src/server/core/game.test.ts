@@ -14,7 +14,7 @@ test('fresh state: first time, nothing solved', async () => {
   expect(s.day).toBe(3);
   expect(s.isToday).toBe(true);
   expect(s.firstTime).toBe(true);
-  expect(s.user).toEqual({ firstMoves: null, bestMoves: null, rank: null, fills: [], commented: false });
+  expect(s.user).toEqual({ firstMoves: null, bestMoves: null, rank: null, fills: [], commented: false, hints: 0 });
   expect(s.streak).toBe(0);
   expect(s.stats).toEqual({ solvedCount: 0, top: [] });
   expect((await getState(userA, null, at(3))).firstTime).toBe(false);
@@ -35,7 +35,7 @@ test('a verified first clear is recorded and ranked', async () => {
   expect(r.firstClear).toBe(true);
   expect(r.user.rank).toBe(1);
   expect(r.streak).toBe(1);
-  expect(r.stats).toEqual({ solvedCount: 1, top: [{ username: 'alice', moves: r.moves }] });
+  expect(r.stats).toEqual({ solvedCount: 1, top: [{ username: 'alice', moves: r.moves, hinted: false }] });
 });
 
 test('a replay with fewer moves updates best but not the leaderboard', async () => {
@@ -49,7 +49,7 @@ test('a replay with fewer moves updates best but not the leaderboard', async () 
   if (!('moves' in second)) throw new Error(second.message);
   expect(second.firstClear).toBe(false);
   expect(second.user).toMatchObject({ firstMoves: p.par + 1, bestMoves: p.par });
-  expect(second.stats.top).toEqual([{ username: 'alice', moves: p.par + 1 }]);
+  expect(second.stats.top).toEqual([{ username: 'alice', moves: p.par + 1, hinted: false }]);
   expect(second.stats.solvedCount).toBe(1);
 });
 
@@ -61,6 +61,25 @@ test('ranking: fewer moves first, then earlier solve', async () => {
   if (!('moves' in c)) throw new Error(c.message);
   expect(c.stats.top.map((r) => r.username)).toEqual(['bob', 'cara', 'alice']);
   expect(c.user.rank).toBe(2);
+});
+
+test('hinted clears rank after every hint-free clear and are never perfect', async () => {
+  const p = puzzleForDay(3);
+  const h = await submitSolve(userA, { day: 3, actions: ['hint', ...p.solution] }, at(3, 1));
+  if (!('moves' in h)) throw new Error(h.message);
+  expect(h.perfect).toBe(false);
+  expect(h.user.hints).toBe(1);
+  const late = await submitSolve(userB, { day: 3, actions: [p.solution[0] ?? 'up', 'restart', ...p.solution] }, at(3, 5));
+  if (!('moves' in late)) throw new Error(late.message);
+  expect(late.stats.top).toEqual([
+    { username: 'bob', moves: p.par + 1, hinted: false },
+    { username: 'alice', moves: p.par, hinted: true },
+  ]);
+});
+
+test('comment text marks hints', () => {
+  expect(commentText(3, 12, 12, ['O'], 2)).toBe('Blend #3 · 12 moves (par 12) 🟠 · 💡2 hints');
+  expect(commentText(3, 12, 12, ['O'], 1)).toBe('Blend #3 · 12 moves (par 12) 🟠 · 💡1 hint');
 });
 
 test.each([

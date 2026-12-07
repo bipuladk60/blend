@@ -3,9 +3,9 @@ import { WEEKDAY_NAMES, weekdayOf } from '../shared/day';
 import { parsePuzzle, type Puzzle } from '../shared/puzzle';
 import type { Action } from '../shared/rules/replay';
 import type { SolveResponse, StateResponse } from '../shared/api';
-import type { Color, State } from '../shared/rules/types';
+import type { Color, Dir, State } from '../shared/rules/types';
 import { applyMove } from '../shared/rules/move';
-import { stateKey } from '../shared/rules/solver';
+import { stateKey, type Analysis } from '../shared/rules/solver';
 import { createReach } from './game/reach';
 import { LESSON_SLIDE, WARMUP } from '../shared/vault';
 import { PAINT } from './game/palette';
@@ -147,6 +147,7 @@ let state: StateResponse | null = null;
 
 const hud = createHud(hudRoot, {
   onUndo: undo,
+  onHint: () => void useHint(),
   onRestart: () => {
     undoTipPending = false;
     if (stuck) hud.hint(null);
@@ -175,6 +176,92 @@ let stuckTimer = 0;
 let lastTipAt = 0;
 const reach = createReach();
 const STUCK_TEXT = 'Dead end: no way to win from here. Undo!';
+/** One search per board, shared by the dead-end check and the Hint button (a second request would cancel the first). */
+let lastCheck: { state: State; p: Promise<Analysis> } | null = null;
+function analysisFor(st: State): Promise<Analysis> {
+  if (lastCheck?.state !== st) lastCheck = { state: st, p: reach.check(st) };
+  return lastCheck.p;
+}
+
+/* Hints. The puzzles stay hard; a player who has been stuck a while is offered the next best swipe from
+ * wherever they are. Hints are logged in the action list, shown on the result and the comment, and hinted
+ * clears rank after hint-free ones. */
+/** `?hintafter=ms` shortens the wait for testing. */
+const HINT_AFTER_MS = Number(params.get('hintafter')) || 40_000;
+const HINT_AFTER_EXTRA_MOVES = 4;
+const ARROW: Record<Dir, string> = { up: '↑ up', down: '↓ down', left: '← left', right: '→ right' };
+let hintOffered = false;
+let lastProgressAt = 0;
+let ringsFilled = 0;
+let hintBusy = false;
+let ghostTimer = 0;
+let hintPar = 0;
+/** Next swipe of the stored solution for every board on its path: an instant answer when the search gives up. */
+let pathNext = new Map<string, Dir>();
+
+function resetHints(start: State, p: Puzzle, daily: boolean) {
+  hintOffered = false;
+  hud.showHintButton(false);
+  hud.ghost(null);
+  lastProgressAt = performance.now();
+  ringsFilled = 0;
+  hintPar = p.par;
+  pathNext = new Map();
+  if (!daily) return;
+  let st = start;
+  for (const d of p.solution) {
+    pathNext.set(stateKey(st), d);
+    st = applyMove(st, d).state;
+  }
+}
+
+function noteProgress(st: State) {
+  const filled = st.cells.filter((c) => c.kind === 'socket' && c.filled).length;
+  if (filled > ringsFilled) lastProgressAt = performance.now();
+  ringsFilled = filled;
+}
+
+function offerHint() {
+  hintOffered = true;
+  hud.showHintButton(true);
+  hud.pulse('hint');
+  hintOnce('hint-offer', 'Stuck? Tap Hint for the next best swipe', undefined, 3500);
+}
+
+window.setInterval(() => {
+  if (!inDaily || hintOffered || !controller || controller.solved || document.hidden) return;
+  if (performance.now() - lastProgressAt > HINT_AFTER_MS || controller.moves >= hintPar + HINT_AFTER_EXTRA_MOVES) offerHint();
+}, 1000);
+// Time away from the app is not time spent stuck.
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) lastProgressAt = Math.max(lastProgressAt, performance.now() - HINT_AFTER_MS / 2);
+});
+
+async function useHint() {
+  if (!hintOffered || !controller || controller.solved || hintBusy || anim.busy) return;
+  const st = controller.state;
+  hintBusy = true;
+  const a = await analysisFor(st);
+  hintBusy = false;
+  if (controller?.state !== st) return;
+  if (a.verdict === 'stuck') {
+    hud.hint(STUCK_TEXT, 0);
+    hud.pulse('undo');
+    return;
+  }
+  const next = a.next ?? pathNext.get(stateKey(st)) ?? null;
+  if (!next) {
+    hud.hint('Too tangled to read from here. Restart, then tap Hint', 3500);
+    hud.pulse('restart');
+    return;
+  }
+  controller.noteHint();
+  hud.hint(`Hint: swipe ${ARROW[next]}`, 2800);
+  hud.ghost(next);
+  window.clearTimeout(ghostTimer);
+  ghostTimer = window.setTimeout(() => hud.ghost(null), 2800);
+}
+
 /** Once the swipe's animation settles, say so if no sequence of swipes can fill every ring any more. */
 function checkStuck() {
   window.clearTimeout(stuckTimer);
@@ -185,7 +272,7 @@ function checkStuck() {
     }
     const st = controller?.state;
     if (!st) return;
-    void reach.check(st).then((verdict) => {
+    void analysisFor(st).then(({ verdict }) => {
       if (controller?.state !== st) return; // the board moved on; a newer check will answer
       const tip = undoTipPending;
       undoTipPending = false;
@@ -235,15 +322,22 @@ function load(p: Puzzle, onSolved: (actions: Action[], moves: number) => void, o
   hud.setMoves(0);
   dropsThisPuzzle = 0;
   stuck = false;
+  lastCheck = null;
   const watchStuck = !onMove;
   inDaily = watchStuck;
+  resetHints(s, p, watchStuck);
   controller = createController(s, blobs, {
     onSolved,
     onChange: (m) => {
       hud.setMoves(m);
       updateGoal();
       if (controller) onMove?.(controller.state);
-      if (watchStuck) checkStuck();
+      if (watchStuck && controller) {
+        window.clearTimeout(ghostTimer);
+        hud.ghost(null);
+        noteProgress(controller.state);
+        checkStuck();
+      }
       markDirty();
     },
     onEvents: () => {
@@ -274,6 +368,7 @@ async function celebrate() {
 attachInput(canvas, {
   onDir: (d) => controller?.swipe(d),
   onUndo: undo,
+  onHint: () => void useHint(),
   onRestart: () => {
     undoTipPending = false;
     if (stuck) hud.hint(null);

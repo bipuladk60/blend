@@ -2,6 +2,7 @@ const ICON = {
   undo: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7 4.5 11.5 9 16" /><path d="M5 11.5h9.5a5 5 0 0 1 0 10H12" /></svg>',
   restart: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3" /><path d="M4.5 4.5v4h4" /></svg>',
   sound: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" /><path d="M15.5 9a4 4 0 0 1 0 6" /><path d="M18 6.5a7.5 7.5 0 0 1 0 11" /></svg>',
+  bulb: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4" /><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3Z" /></svg>',
   muted: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" /><path d="m16 9.5 5 5M21 9.5l-5 5" /></svg>',
 };
 
@@ -13,6 +14,9 @@ export type Hud = {
   setMode(mode: 'play' | 'practice' | 'warmup'): void;
   hint(text: string | null, ms?: number): void;
   pulseUndo(): void;
+  pulse(which: 'undo' | 'restart' | 'hint'): void;
+  /** The Hint button appears once a player has been stuck for a while. */
+  showHintButton(on: boolean): void;
   hide(): void;
   /** One chip per ring; filled chips are solid. */
   setGoal(rings: { color: string; filled: boolean }[]): void;
@@ -20,7 +24,7 @@ export type Hud = {
   ghost(dir: 'up' | 'down' | 'left' | 'right' | null): void;
 };
 
-export function createHud(root: HTMLElement, h: { onUndo(): void; onRestart(): void; onMute(): void }): Hud {
+export function createHud(root: HTMLElement, h: { onUndo(): void; onRestart(): void; onMute(): void; onHint(): void }): Hud {
   root.innerHTML = `
     <header class="hud-top">
       <div class="hud-title"><span class="wordmark"><svg class="mark" viewBox="0 0 30 20" aria-hidden="true"><defs><clipPath id="mk-a"><circle cx="10" cy="10" r="8.5"/></clipPath></defs><circle cx="10" cy="10" r="8.5" fill="#ff3b4e"/><circle cx="20" cy="10" r="8.5" fill="#2f6bff"/><circle cx="20" cy="10" r="8.5" fill="#9a5bff" clip-path="url(#mk-a)"/></svg>Blend</span><span class="hud-day" data-day></span></div>
@@ -36,6 +40,7 @@ export function createHud(root: HTMLElement, h: { onUndo(): void; onRestart(): v
     <footer class="hud-bottom">
       <button class="pill-btn" data-undo>${ICON.undo}<span>Undo</span></button>
       <button class="pill-btn" data-restart>${ICON.restart}<span>Restart</span></button>
+      <button class="pill-btn hint-btn" data-hintbtn hidden>${ICON.bulb}<span>Hint</span></button>
     </footer>`;
   const q = <T extends Element>(sel: string): T => {
     const el = root.querySelector<T>(sel);
@@ -51,7 +56,11 @@ export function createHud(root: HTMLElement, h: { onUndo(): void; onRestart(): v
   const ghostEl = q<HTMLElement>('[data-ghost]');
   const undo = q<HTMLButtonElement>('[data-undo]');
   undo.addEventListener('click', h.onUndo);
-  q<HTMLButtonElement>('[data-restart]').addEventListener('click', h.onRestart);
+  const restart = q<HTMLButtonElement>('[data-restart]');
+  restart.addEventListener('click', h.onRestart);
+  const hintBtn = q<HTMLButtonElement>('[data-hintbtn]');
+  hintBtn.addEventListener('click', h.onHint);
+  const btns = { undo, restart, hint: hintBtn };
   mute.addEventListener('click', h.onMute);
   // Keep taps on the HUD from becoming swipes.
   root.querySelectorAll('button').forEach((b) => b.addEventListener('pointerdown', (e) => e.stopPropagation()));
@@ -80,9 +89,16 @@ export function createHud(root: HTMLElement, h: { onUndo(): void; onRestart(): v
       if (text && ms > 0) hintTimer = window.setTimeout(() => hintEl.classList.remove('show'), ms);
     },
     pulseUndo() {
-      undo.classList.remove('pulse');
-      void undo.offsetWidth;
-      undo.classList.add('pulse');
+      this.pulse('undo');
+    },
+    pulse(which) {
+      const b = btns[which];
+      b.classList.remove('pulse');
+      void b.offsetWidth;
+      b.classList.add('pulse');
+    },
+    showHintButton(on) {
+      hintBtn.hidden = !on;
     },
     setGoal(rings) {
       const done = rings.filter((r) => r.filled).length;

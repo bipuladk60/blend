@@ -33,15 +33,19 @@ const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`)
 export function showResult(root: HTMLElement, r: ResultInput, h: ResultHandlers): () => void {
   const { result } = r;
   const over = result.moves - result.par;
+  const hints = result.user.hints;
+  const hintNote = hints > 0 ? `, with ${hints} ${hints === 1 ? 'hint' : 'hints'}` : '';
   const headline = r.practice ? (over <= 0 ? 'Par!' : 'Practice clear') : result.perfect ? 'Perfect' : 'Solved';
   const sub = r.practice
     ? `Your first clear stays on the board`
     : result.perfect
       ? 'You matched the best possible solution'
-      : `${over} over par. The best solution takes ${result.par}.`;
+      : over <= 0
+        ? `At par${hintNote}. Hint-free clears rank higher.`
+        : `${over} over par${hintNote}. The best solution takes ${result.par}.`;
   const rank = result.user.rank;
   const top = result.stats.top
-    .map((row, i) => `<li><span class="rk">${i + 1}</span><span class="nm">u/${esc(row.username)}</span><span class="mv">${row.moves}</span></li>`)
+    .map((row, i) => `<li><span class="rk">${i + 1}</span><span class="nm">u/${esc(row.username)}</span><span class="mv">${row.hinted ? '<i class="hinted" title="Used hints">💡</i>' : ''}${row.moves}</span></li>`)
     .join('');
 
   root.innerHTML = `

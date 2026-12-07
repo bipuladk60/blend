@@ -15,7 +15,7 @@ const KEYS: Record<string, Dir> = {
   w: 'up', s: 'down', a: 'left', d: 'right', W: 'up', S: 'down', A: 'left', D: 'right',
 };
 
-export type InputHandlers = { onDir(d: Dir): void; onUndo(): void; onRestart(): void };
+export type InputHandlers = { onDir(d: Dir): void; onUndo(): void; onRestart(): void; onHint?(): void };
 
 /** Pointer swipes anywhere on `el` (fires as soon as the threshold is crossed) plus keyboard. */
 export function attachInput(el: HTMLElement, h: InputHandlers): () => void {
@@ -43,6 +43,7 @@ export function attachInput(el: HTMLElement, h: InputHandlers): () => void {
       h.onDir(d);
     } else if (e.key === 'z' || e.key === 'Z' || e.key === 'Backspace') h.onUndo();
     else if (e.key === 'r' || e.key === 'R') h.onRestart();
+    else if (e.key === 'h' || e.key === 'H') h.onHint?.();
   };
   el.addEventListener('pointerdown', down);
   el.addEventListener('pointermove', move);

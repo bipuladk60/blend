@@ -2,10 +2,11 @@ import type { Puzzle } from './puzzle';
 import type { Action } from './rules/replay';
 import type { Color } from './rules/types';
 
-export type LeaderRow = { username: string; moves: number };
+/** `hinted`: the first clear used at least one hint (ranked after every hint-free clear). */
+export type LeaderRow = { username: string; moves: number; hinted: boolean };
 export type DayStats = { solvedCount: number; top: LeaderRow[] };
 /** `fills`: socket colors in the order the first clear filled them (empty until solved). */
-export type UserDay = { firstMoves: number | null; bestMoves: number | null; rank: number | null; fills: Color[]; commented: boolean };
+export type UserDay = { firstMoves: number | null; bestMoves: number | null; rank: number | null; fills: Color[]; commented: boolean; hints: number };
 
 export type StateResponse = {
   day: number;

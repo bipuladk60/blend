@@ -1,7 +1,9 @@
 import fc from 'fast-check';
 import { describe, expect, test } from 'vitest';
 import { applyMove, isSolved } from './move';
-import { reachability, solve } from './solver';
+import { parsePuzzle } from '../puzzle';
+import { puzzleForDay } from '../vault';
+import { analyse, reachability, solve } from './solver';
 import { board } from './test-board';
 import { DIRS, type Dir, type State } from './types';
 
@@ -70,5 +72,24 @@ describe('reachability', () => {
 
   test('running out of search budget is "unknown", never "stuck"', () => {
     expect(reachability(board(['R.Y.B.', '......', '.B.Y.R', 'o.g.p.']), 1)).toBe('unknown');
+  });
+});
+
+describe('analyse', () => {
+  test('next is the first swipe of a shortest solution from the current board', () => {
+    const start = parsePuzzle(puzzleForDay(2));
+    const a = analyse(start, 2_000_000);
+    expect(a.verdict).toBe('winnable');
+    if (!a.next) throw new Error('no next move');
+    const after = applyMove(start, a.next).state;
+    expect(solve(after, puzzleForDay(2).par - 1, 2_000_000)?.length).toBe(puzzleForDay(2).par - 1);
+  });
+
+  test('a stuck board has no next swipe', () => {
+    expect(analyse(board(['M..r', '....']), 10_000)).toEqual({ verdict: 'stuck', next: null });
+  });
+
+  test('a solved board needs no swipe', () => {
+    expect(analyse(board(['*..']), 10).next).toBeNull();
   });
 });

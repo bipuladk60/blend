@@ -6,27 +6,27 @@ const twoMove = () => board(['R#.', '..r']);
 
 describe('replay', () => {
   test('counts a solving move', () => {
-    expect(replay(board(['R.r']), ['right'])).toEqual({ ok: true, moves: 1, solved: true });
+    expect(replay(board(['R.r']), ['right'])).toEqual({ ok: true, moves: 1, solved: true, hints: 0 });
   });
 
   test('no-op moves are not counted', () => {
-    expect(replay(board(['R.r']), ['left', 'right'])).toEqual({ ok: true, moves: 1, solved: true });
+    expect(replay(board(['R.r']), ['left', 'right'])).toEqual({ ok: true, moves: 1, solved: true, hints: 0 });
   });
 
   test('undo restores the board but never refunds the move', () => {
-    expect(replay(twoMove(), ['down', 'undo', 'down', 'right'])).toEqual({ ok: true, moves: 3, solved: true });
+    expect(replay(twoMove(), ['down', 'undo', 'down', 'right'])).toEqual({ ok: true, moves: 3, solved: true, hints: 0 });
   });
 
   test('restart resets the board and keeps the count', () => {
-    expect(replay(twoMove(), ['down', 'restart', 'down', 'right'])).toEqual({ ok: true, moves: 3, solved: true });
+    expect(replay(twoMove(), ['down', 'restart', 'down', 'right'])).toEqual({ ok: true, moves: 3, solved: true, hints: 0 });
   });
 
   test('undo at the start is a harmless no-op', () => {
-    expect(replay(board(['R.r']), ['undo', 'right'])).toEqual({ ok: true, moves: 1, solved: true });
+    expect(replay(board(['R.r']), ['undo', 'right'])).toEqual({ ok: true, moves: 1, solved: true, hints: 0 });
   });
 
   test('reports unsolved logs', () => {
-    expect(replay(twoMove(), ['down'])).toEqual({ ok: true, moves: 1, solved: false });
+    expect(replay(twoMove(), ['down'])).toEqual({ ok: true, moves: 1, solved: false, hints: 0 });
   });
 
   test('rejects unknown actions', () => {
@@ -42,5 +42,9 @@ describe('replay', () => {
   test('rejects actions after the board is solved', () => {
     const r = replay(board(['R.r', '...']), ['right', 'down']);
     expect(r.ok).toBe(false);
+  });
+
+  test('hints are counted and change nothing on the board', () => {
+    expect(replay(twoMove(), ['hint', 'down', 'hint', 'right'])).toEqual({ ok: true, moves: 2, solved: true, hints: 2 });
   });
 });

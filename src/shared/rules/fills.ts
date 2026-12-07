@@ -15,7 +15,7 @@ export function fillOrder(start: State, actions: readonly Action[]): Color[] {
       history.length = 0;
       state = start;
       fills = [];
-    } else {
+    } else if (a !== 'hint') {
       const r = applyMove(state, a);
       if (!r.changed) continue;
       history.push({ state, fills });

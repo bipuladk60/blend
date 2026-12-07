@@ -207,6 +207,26 @@ svg {
 .pill-btn.pulse {
   animation: pulse 0.9s ease 2;
 }
+/* Appears only once a player has been stuck for a while; warm so it reads as help, not a control. */
+.hint-btn {
+  color: #6b4a00;
+  background: linear-gradient(180deg, #ffe58a, #ffd23f);
+  animation: hint-in 0.5s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+.hint-btn[hidden] {
+  display: none;
+}
+@keyframes hint-in {
+  from {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+}
+@media (max-width: 380px) {
+  .hud-bottom .pill-btn {
+    padding: 0 14px 0 12px;
+  }
+}
 @keyframes pulse {
   50% {
     transform: scale(1.08);
@@ -374,6 +394,11 @@ svg {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+.top .hinted {
+  font-style: normal;
+  font-size: 0.8em;
+  margin-right: 4px;
 }
 .top .mv {
   font-weight: 700;

@@ -20,6 +20,7 @@ const ROOT = join(import.meta.dirname, '..', 'dist', 'client');
 const TYPES: Record<string, string> = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.glb': 'model/gltf-binary', '.hdr': 'application/octet-stream', '.png': 'image/png', '.json': 'application/json', '.woff2': 'font/woff2', '.map': 'application/json' };
 const solves = new Map<string, number>(); // `${user}:${day}` -> first moves
 const fillsFor = new Map<string, Color[]>();
+const hintsFor = new Map<string, number>();
 const seen = new Set<string>();
 
 function pageParams(referer: string | undefined) {
@@ -48,9 +49,9 @@ createServer((req, res) => {
       puzzle: puzzleForDay(day),
       username: user === 'anon' ? null : 'devuser',
       firstTime: first,
-      user: { firstMoves, bestMoves: firstMoves, rank: firstMoves ? 214 : null, fills: fillsFor.get(key) ?? [], commented },
+      user: { firstMoves, bestMoves: firstMoves, rank: firstMoves ? 214 : null, fills: fillsFor.get(key) ?? [], commented, hints: hintsFor.get(key) ?? 0 },
       streak: 4,
-      stats: { solvedCount: 1287, top: [{ username: 'paintpro', moves: puzzleForDay(day).par }, { username: 'mixmaster', moves: puzzleForDay(day).par + 2 }] },
+      stats: { solvedCount: 1287, top: [{ username: 'paintpro', moves: puzzleForDay(day).par, hinted: false }, { username: 'mixmaster', moves: puzzleForDay(day).par + 2, hinted: false }, { username: 'quickpeek', moves: puzzleForDay(day).par, hinted: true }] },
       msUntilNext: msUntilNextDay(Date.now()),
     };
     return json(200, body);
@@ -68,9 +69,11 @@ createServer((req, res) => {
       if (firstClear) {
         solves.set(key, r.moves);
         fillsFor.set(key, fillOrder(parsePuzzle(p), b.actions as Action[]));
+        hintsFor.set(key, r.hints);
       }
       const first = solves.get(key) ?? r.moves;
-      const body: SolveResponse = { moves: r.moves, par: p.par, perfect: first === p.par, firstClear, user: { firstMoves: first, bestMoves: Math.min(first, r.moves), rank: 214, fills: fillsFor.get(key) ?? [], commented: false }, streak: 5, stats: { solvedCount: 1288, top: [{ username: 'paintpro', moves: p.par }, { username: 'mixmaster', moves: p.par }, { username: 'devuser', moves: first }] } };
+      const hints = hintsFor.get(key) ?? 0;
+      const body: SolveResponse = { moves: r.moves, par: p.par, perfect: first === p.par && hints === 0, firstClear, user: { firstMoves: first, bestMoves: Math.min(first, r.moves), rank: 214, fills: fillsFor.get(key) ?? [], commented: false, hints }, streak: 5, stats: { solvedCount: 1288, top: [{ username: 'paintpro', moves: p.par, hinted: false }, { username: 'mixmaster', moves: p.par, hinted: false }, { username: 'devuser', moves: first, hinted: hints > 0 }] } };
       return json(200, body);
     });
     return;
