@@ -92,8 +92,9 @@ export function createHud(root: HTMLElement, h: { onUndo(): void; onRestart(): v
     const top = under + PILL_H + 8 <= deadBoardTop() ? under : undo.getBoundingClientRect().top - PILL_H - 14;
     deadEl.style.setProperty('--dock-top', `${Math.round(top)}px`);
   };
+  // After the stage has refit the camera for the new size.
   window.addEventListener('resize', () => {
-    if (deadEl.classList.contains('docked')) placeDock();
+    if (deadEl.classList.contains('docked')) requestAnimationFrame(() => requestAnimationFrame(placeDock));
   });
   return {
     setMoves(n) {

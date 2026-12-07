@@ -463,7 +463,7 @@ svg {
   color: var(--ink-2);
 }
 .res-next {
-  margin: 0;
+  margin: 4px 0 0;
   text-align: center;
   font-size: 14px;
   color: var(--ink-2);
