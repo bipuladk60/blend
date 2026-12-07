@@ -9,3 +9,4 @@ coverage
 .impeccable/shots
 *.log
 .claude/worktrees
+art/blender/.out
