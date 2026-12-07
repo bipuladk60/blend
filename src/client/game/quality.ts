@@ -4,8 +4,20 @@ export type TierCaps = { maxTextureSize: number; isMobile: boolean; benchFrameMs
 
 export function pickTier(c: TierCaps): Tier {
   if (c.benchFrameMs > 24) return 'low';
-  if (c.benchFrameMs > 16 || c.maxTextureSize < 8192) return 'mid';
+  // 18 ms, not 16: a 60 Hz display measures 16.6-16.7 ms even when the GPU has headroom.
+  if (c.benchFrameMs > 18 || c.maxTextureSize < 8192) return 'mid';
   return 'high';
+}
+
+/** Frames the boot benchmark needs after its warm-up frames; fewer within the time limit means the device is too slow. */
+export const BENCH_MIN_FRAMES = 30;
+
+/** Pick the boot tier from benchmark frame times (warm-up frames already dropped). */
+export function tierFromBench(frameMs: readonly number[], caps: Omit<TierCaps, 'benchFrameMs'>): Tier {
+  if (frameMs.length < BENCH_MIN_FRAMES) return 'low';
+  const sorted = [...frameMs].sort((a, b) => a - b);
+  const median = sorted[Math.floor(sorted.length / 2)] ?? Infinity;
+  return pickTier({ ...caps, benchFrameMs: median });
 }
 
 const ORDER: Tier[] = ['high', 'mid', 'low'];
