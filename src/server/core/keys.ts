@@ -6,4 +6,6 @@ export const keys = {
   user: (uid: string) => `${P}:user:${uid}`,
   names: () => `${P}:names`,
   postForDay: () => `${P}:posts`,
+  /** postId -> id of the pinned results comment score replies go under. */
+  threads: () => `${P}:threads`,
 };
