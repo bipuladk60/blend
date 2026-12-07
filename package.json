@@ -5,6 +5,7 @@
   "license": "BSD-3-Clause",
   "type": "module",
   "scripts": {
+    "art": "node scripts/build-art.mjs",
     "build": "vite build",
     "deploy": "npm run test:types && npm run lint && devvit upload",
     "dev": "devvit playtest",
@@ -33,6 +34,7 @@
   "devDependencies": {
     "@devvit/test": "^0.15.6",
     "@eslint/js": "10.0.1",
+    "@gltf-transform/cli": "^4.5.1",
     "@types/node": "^24.13.3",
     "@types/three": "^0.187.0",
     "eslint": "10.14.0",

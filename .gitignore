@@ -8,3 +8,4 @@ coverage
 .playwright-cli
 .impeccable/shots
 *.log
+art/blender/.out
