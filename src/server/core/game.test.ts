@@ -2,7 +2,7 @@ import { expect } from 'vitest';
 import { parsePuzzle } from '../../shared/puzzle';
 import { puzzleForDay } from '../../shared/vault';
 import { test } from '../test';
-import { commentText, getState, submitSolve } from './game';
+import { claimComment, commentText, getState, releaseComment, submitSolve } from './game';
 
 const at = (day: number, hour = 12) => Date.UTC(2026, 11, 6 + day, hour);
 const win = (day: number) => puzzleForDay(day).solution;
@@ -107,4 +107,12 @@ test('comment text lists the fills in order', () => {
   const text = commentText(3, p.par + 1, p.par, ['P', 'G', 'O']);
   expect(text).toBe(`Blend #3 · ${p.par + 1} moves (par ${p.par}) 🟣🟢🟠`);
   expect(parsePuzzle(p).w).toBeGreaterThan(0);
+});
+
+test('result comment: one claim per user per day; a released claim can be taken again', async () => {
+  expect(await claimComment('t2_c', 4)).toBe(true);
+  expect(await claimComment('t2_c', 4)).toBe(false);
+  expect(await claimComment('t2_c', 5)).toBe(true);
+  await releaseComment('t2_c', 4);
+  expect(await claimComment('t2_c', 4)).toBe(true);
 });

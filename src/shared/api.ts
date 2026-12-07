@@ -29,5 +29,6 @@ export type SolveResponse = {
 };
 
 export type CommentRequest = { day: number };
-export type CommentResponse = { ok: true; commentId: string };
+/** `already` is true when this user had already commented their result for the day (nothing new was posted). */
+export type CommentResponse = { ok: true; commentId: string | null; already: boolean };
 export type ErrorResponse = { status: 'error'; message: string };

@@ -1,7 +1,7 @@
 import { Hono } from 'hono';
 import { context, reddit } from '@devvit/web/server';
 import type { CommentResponse, ErrorResponse } from '../../shared/api';
-import { getState, resultComment, submitSolve, type Player } from '../core/game';
+import { claimComment, getState, releaseComment, resultComment, submitSolve, type Player } from '../core/game';
 
 export const api = new Hono();
 
@@ -39,10 +39,12 @@ api.post('/comment', async (c) => {
   if (!userId || !postId || day == null) return c.json<ErrorResponse>({ status: 'error', message: 'Log in to comment' }, 400);
   const text = await resultComment(userId, day);
   if (!text) return c.json<ErrorResponse>({ status: 'error', message: 'Solve it first' }, 400);
+  if (!(await claimComment(userId, day))) return c.json<CommentResponse>({ ok: true, commentId: null, already: true });
   try {
     const comment = await reddit.submitComment({ id: postId, text, runAs: 'USER' });
-    return c.json<CommentResponse>({ ok: true, commentId: comment.id });
+    return c.json<CommentResponse>({ ok: true, commentId: comment.id, already: false });
   } catch (error) {
+    await releaseComment(userId, day);
     console.error('comment failed', error);
     return c.json<ErrorResponse>({ status: 'error', message: 'Could not post the comment' }, 500);
   }

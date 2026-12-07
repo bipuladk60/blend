@@ -67,7 +67,7 @@ createServer((req, res) => {
     });
     return;
   }
-  if (url.pathname === '/api/comment') return json(200, { ok: true, commentId: 't1_dev' });
+  if (url.pathname === '/api/comment') return json(200, { ok: true, commentId: 't1_dev', already: false });
 
   const path = normalize(join(ROOT, url.pathname === '/' ? 'game.html' : url.pathname));
   if (!path.startsWith(ROOT) || !existsSync(path) || !statSync(path).isFile()) {

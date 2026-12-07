@@ -2,9 +2,9 @@ import { redis } from '@devvit/web/server';
 import type { DayStats, ErrorResponse, SolveResponse, StateResponse, UserDay } from '../../shared/api';
 import { dayNumber, msUntilNextDay } from '../../shared/day';
 import { parsePuzzle } from '../../shared/puzzle';
-import { applyMove } from '../../shared/rules/move';
+import { fillOrder } from '../../shared/rules/fills';
 import { MAX_ACTIONS, replay, type Action } from '../../shared/rules/replay';
-import type { Color, State } from '../../shared/rules/types';
+import type { Color } from '../../shared/rules/types';
 import { puzzleForDay } from '../../shared/vault';
 import { keys } from './keys';
 
@@ -86,30 +86,6 @@ function parseActions(x: unknown): Action[] | null {
   return out;
 }
 
-/** Colors in the order their sockets were filled, following undo/restart like replay does. */
-export function fillOrder(start: State, actions: readonly Action[]): Color[] {
-  const history: { state: State; fills: Color[] }[] = [];
-  let state = start;
-  let fills: Color[] = [];
-  for (const a of actions) {
-    if (a === 'undo') {
-      const prev = history.pop();
-      if (prev) ({ state, fills } = prev);
-    } else if (a === 'restart') {
-      history.length = 0;
-      state = start;
-      fills = [];
-    } else {
-      const r = applyMove(state, a);
-      if (!r.changed) continue;
-      history.push({ state, fills });
-      state = r.state;
-      fills = [...fills, ...r.events.flatMap((e) => (e.t === 'drop' ? [e.color] : []))];
-    }
-  }
-  return fills;
-}
-
 export function commentText(day: number, moves: number, par: number, fills: readonly Color[]): string {
   return `Blend #${day} · ${moves} moves (par ${par}) ${fills.map((c) => EMOJI[c]).join('')}`;
 }
@@ -162,4 +138,13 @@ export async function resultComment(uid: string, day: number): Promise<string | 
   if (first == null) return null;
   const fills = [...(h.fills ?? '')].flatMap((c): Color[] => (c === 'R' || c === 'Y' || c === 'B' || c === 'O' || c === 'G' || c === 'P' || c === 'M' ? [c] : []));
   return commentText(day, first, puzzleForDay(day).par, fills);
+}
+
+/** Reserve the one result comment a user may post per day. False if it was already taken. */
+export async function claimComment(uid: string, day: number): Promise<boolean> {
+  return (await redis.hSetNX(keys.userDay(uid, day), 'commented', '1')) === 1;
+}
+
+export async function releaseComment(uid: string, day: number): Promise<void> {
+  await redis.hDel(keys.userDay(uid, day), ['commented']);
 }
