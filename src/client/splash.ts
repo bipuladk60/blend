@@ -4,7 +4,6 @@ import { WEEKDAY_NAMES, weekdayOf } from '../shared/day';
 
 const PAINT: Record<string, string> = { R: '#ff3b4e', Y: '#ffc629', B: '#2f6bff', O: '#ff8a1f', G: '#1fc77a', P: '#9a5bff', M: '#7d6654' };
 const DIFFICULTY = ['Hard', 'Hard', 'Harder', 'Harder', 'Tough', 'Brutal', 'Fiendish'];
-const RECIPE: Record<string, string[]> = { R: ['R'], Y: ['Y'], B: ['B'], O: ['R', 'Y'], G: ['Y', 'B'], P: ['R', 'B'] };
 
 const $ = (id: string): HTMLElement => {
   const el = document.getElementById(id);
@@ -27,10 +26,7 @@ function renderTray(st: StateResponse) {
     .split('')
     .map((ch) => {
       if (ch === '#') return '<i class="c stone"></i>';
-      if ('rybogp'.includes(ch)) {
-        const parts = RECIPE[ch.toUpperCase()] ?? [];
-        return `<i class="c socket" style="--c:${PAINT[ch.toUpperCase()]}">${parts.map((p) => `<em style="--p:${PAINT[p]}"></em>`).join('')}</i>`;
-      }
+      if ('rybogp'.includes(ch)) return `<i class="c socket" style="--c:${PAINT[ch.toUpperCase()]}"></i>`;
       if ('RYBOGPM'.includes(ch)) return `<i class="c"><b class="blob" style="--c:${PAINT[ch]}"></b></i>`;
       return '<i class="c"></i>';
     })

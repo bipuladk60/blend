@@ -7,7 +7,7 @@ import type { Color, Dir, State } from '../shared/rules/types';
 import { applyMove } from '../shared/rules/move';
 import { stateKey, type Analysis } from '../shared/rules/solver';
 import { createReach } from './game/reach';
-import { LESSON_SLIDE, WARMUP } from '../shared/vault';
+import { LESSON_MINI, LESSON_MUD, LESSON_SLIDE, LESSON_STONES, WARMUP } from '../shared/vault';
 import { PAINT } from './game/palette';
 import { createAnimator, ease } from './game/anim';
 import { api } from './game/api';
@@ -105,7 +105,6 @@ function seenHint(key: string): boolean {
 }
 function hintOnce(key: string, text: string, also?: () => void, ms = 2200) {
   if (seenHint(key) || stuck) return;
-  lastTipAt = performance.now();
   shownHints.add(key);
   try {
     localStorage.setItem(`blend:tip:${key}`, '1');
@@ -122,7 +121,7 @@ function undo() {
   // The dead-end check answers next: it keeps or clears the warning, then shows the undo tip if the board is live.
   if (inDaily) undoTipPending = true;
   else if (stuck) {
-    hud.hint(null);
+    hud.deadEnd(false);
     stuck = false;
   }
 }
@@ -150,7 +149,7 @@ const hud = createHud(hudRoot, {
   onHint: () => void useHint(),
   onRestart: () => {
     undoTipPending = false;
-    if (stuck) hud.hint(null);
+    hud.deadEnd(false);
     stuck = false;
     controller?.restart();
   },
@@ -173,9 +172,7 @@ let undoTipPending = false;
 let stuck = false;
 let inDaily = false;
 let stuckTimer = 0;
-let lastTipAt = 0;
 const reach = createReach();
-const STUCK_TEXT = 'Dead end: no way to win from here. Undo!';
 /** One search per board, shared by the dead-end check and the Hint button (a second request would cancel the first). */
 let lastCheck: { state: State; p: Promise<Analysis> } | null = null;
 function analysisFor(st: State): Promise<Analysis> {
@@ -194,18 +191,22 @@ let hintOffered = false;
 let lastProgressAt = 0;
 let ringsFilled = 0;
 let hintBusy = false;
-let ghostTimer = 0;
+/** One hint is charged per board: tapping again on the same board replays it for free. */
+let hintedKey = '';
 let hintPar = 0;
+let hintDelay = HINT_AFTER_MS;
 /** Next swipe of the stored solution for every board on its path: an instant answer when the search gives up. */
 let pathNext = new Map<string, Dir>();
 
-function resetHints(start: State, p: Puzzle, daily: boolean) {
+function resetHints(start: State, p: Puzzle, daily: boolean, after: number) {
   hintOffered = false;
+  hintDelay = after;
   hud.showHintButton(false);
   hud.ghost(null);
   lastProgressAt = performance.now();
   ringsFilled = 0;
   hintPar = p.par;
+  hintedKey = '';
   pathNext = new Map();
   if (!daily) return;
   let st = start;
@@ -230,11 +231,11 @@ function offerHint() {
 
 window.setInterval(() => {
   if (!inDaily || hintOffered || !controller || controller.solved || document.hidden) return;
-  if (performance.now() - lastProgressAt > HINT_AFTER_MS || controller.moves >= hintPar + HINT_AFTER_EXTRA_MOVES) offerHint();
+  if (performance.now() - lastProgressAt > hintDelay || controller.moves >= hintPar + HINT_AFTER_EXTRA_MOVES) offerHint();
 }, 1000);
 // Time away from the app is not time spent stuck.
 document.addEventListener('visibilitychange', () => {
-  if (!document.hidden) lastProgressAt = Math.max(lastProgressAt, performance.now() - HINT_AFTER_MS / 2);
+  if (!document.hidden) lastProgressAt = Math.max(lastProgressAt, performance.now() - hintDelay / 2);
 });
 
 async function useHint() {
@@ -245,7 +246,7 @@ async function useHint() {
   hintBusy = false;
   if (controller?.state !== st) return;
   if (a.verdict === 'stuck') {
-    hud.hint(STUCK_TEXT, 0);
+    hud.deadEnd(true);
     hud.pulse('undo');
     return;
   }
@@ -255,11 +256,14 @@ async function useHint() {
     hud.pulse('restart');
     return;
   }
-  controller.noteHint();
-  hud.hint(`Hint: swipe ${ARROW[next]}`, 2800);
+  const key = stateKey(st);
+  if (key !== hintedKey) {
+    hintedKey = key;
+    controller.noteHint();
+  }
+  // Stays up until the next swipe.
+  hud.hint(`Hint: swipe ${ARROW[next]}`, 0);
   hud.ghost(next);
-  window.clearTimeout(ghostTimer);
-  ghostTimer = window.setTimeout(() => hud.ghost(null), 2800);
 }
 
 /** Once the swipe's animation settles, say so if no sequence of swipes can fill every ring any more. */
@@ -279,13 +283,12 @@ function checkStuck() {
       if (verdict === 'stuck' && stuck) return; // undid into another dead end: keep the warning, no second buzz
       if (verdict === 'stuck' && !stuck) {
         stuck = true;
-        hud.hint(STUCK_TEXT, 0);
+        hud.deadEnd(true);
         hud.pulseUndo();
         haptic([30, 60, 30]);
       } else if (verdict !== 'stuck' && stuck) {
         stuck = false;
-        // Leave a teaching tip that was just shown (e.g. the undo tip) on screen.
-        if (performance.now() - lastTipAt > 400) hud.hint(null);
+        hud.deadEnd(false);
       }
       if (tip && verdict !== 'stuck') hintOnce('undo', 'Undo rewinds, but every swipe counts', undefined, 3200);
     });
@@ -293,7 +296,8 @@ function checkStuck() {
   stuckTimer = window.setTimeout(run, 80);
 }
 
-function load(p: Puzzle, onSolved: (actions: Action[], moves: number) => void, onMove?: (state: State) => void) {
+/** `onMove` = guided lesson (no dead-end check, no hints). Otherwise the board plays like the daily; `hintAfter` sets the hint wait. */
+function load(p: Puzzle, onSolved: (actions: Action[], moves: number) => void, onMove?: (state: State) => void, hintAfter = HINT_AFTER_MS) {
   board?.dispose();
   fx.clear();
   region = null;
@@ -322,10 +326,11 @@ function load(p: Puzzle, onSolved: (actions: Action[], moves: number) => void, o
   hud.setMoves(0);
   dropsThisPuzzle = 0;
   stuck = false;
+  hud.deadEnd(false);
   lastCheck = null;
   const watchStuck = !onMove;
   inDaily = watchStuck;
-  resetHints(s, p, watchStuck);
+  resetHints(s, p, watchStuck, hintAfter);
   controller = createController(s, blobs, {
     onSolved,
     onChange: (m) => {
@@ -333,8 +338,10 @@ function load(p: Puzzle, onSolved: (actions: Action[], moves: number) => void, o
       updateGoal();
       if (controller) onMove?.(controller.state);
       if (watchStuck && controller) {
-        window.clearTimeout(ghostTimer);
-        hud.ghost(null);
+        if (hud.ghosting()) {
+          hud.ghost(null);
+          if (!stuck) hud.hint(null);
+        }
         noteProgress(controller.state);
         checkStuck();
       }
@@ -371,7 +378,7 @@ attachInput(canvas, {
   onHint: () => void useHint(),
   onRestart: () => {
     undoTipPending = false;
-    if (stuck) hud.hint(null);
+    hud.deadEnd(false);
     stuck = false;
     controller?.restart();
   },
@@ -474,7 +481,7 @@ function playDaily(st: StateResponse, replay = false) {
     const recorded: SolveResponse = {
       moves: first,
       par: st.puzzle.par,
-      perfect: first === st.puzzle.par,
+      perfect: first === st.puzzle.par && st.user.hints === 0,
       firstClear: false,
       user: st.user,
       streak: st.streak,
@@ -513,22 +520,80 @@ function exitBoard(): Promise<void> {
   });
 }
 
-type Lesson = { puzzle: Puzzle; title: string; teach: string; done: string };
+/** `hintAfter`: an unguided lesson that plays like the daily, offering Hint after this many ms. */
+type Lesson = { puzzle: Puzzle; title: string; teach: string; done: string; hintAfter?: number };
 const LESSONS: Lesson[] = [
-  { puzzle: LESSON_SLIDE, title: 'How to play · 1/2', teach: 'Swipe to slide paint into its ring', done: 'Every ring needs its own color' },
-  { puzzle: WARMUP, title: 'How to play · 2/2', teach: 'Collide red + yellow to make orange', done: 'Fill every ring to win. Now the real one!' },
+  { puzzle: LESSON_SLIDE, title: 'Lesson 1/5', teach: 'Swipe to slide paint into its ring', done: 'Every ring needs its own color' },
+  { puzzle: WARMUP, title: 'Lesson 2/5', teach: 'Collide red + yellow to make orange', done: 'Mixed!' },
+  {
+    puzzle: LESSON_STONES,
+    title: 'Lesson 3/5',
+    teach: 'All paint slides at once, until it hits a wall or a stone',
+    done: 'Stones are your brakes',
+    hintAfter: 12_000,
+  },
+  {
+    puzzle: LESSON_MUD,
+    title: 'Lesson 4/5',
+    teach: 'Orange + any other color = mud. Mud fills nothing',
+    done: 'Mix only what a ring needs',
+    hintAfter: 15_000,
+  },
+  {
+    puzzle: LESSON_MINI,
+    title: 'Warm-up 5/5',
+    teach: 'A mini daily. Plan before you swipe',
+    done: 'You’re ready. Here’s today’s puzzle!',
+    hintAfter: 20_000,
+  },
 ];
+/** Lessons before this index are required; from here on the player can skip to the daily. */
+const SKIPPABLE_FROM = 2;
 
-/** Hands-on first run: each lesson shows a ghost finger along its solution until the player strays or solves it. */
+/**
+ * First run. The first two lessons are guided by a ghost finger; the rest play like the daily (dead-end
+ * warnings, a Hint button that appears sooner) so the jump to a real puzzle is a ramp, not a cliff.
+ */
 function playWarmup(then: () => void, i = 0) {
   const lesson = LESSONS[i];
-  if (!lesson) {
+  const finish = () => {
+    hud.showSkip(null);
     hud.ghost(null);
+    hud.hint(null);
     then();
+  };
+  if (!lesson) {
+    finish();
     return;
   }
   hud.setMode('warmup');
   hud.setTitle(0, lesson.title);
+  let left = false;
+  hud.showSkip(
+    i >= SKIPPABLE_FROM
+      ? () => {
+          if (left) return;
+          left = true;
+          void exitBoard().then(finish);
+        }
+      : null,
+  );
+  const solved = () => {
+    if (left) return;
+    left = true;
+    hud.ghost(null);
+    hud.hint(lesson.done, 1800);
+    void celebrate()
+      .then(() => settleParticles(900))
+      .then(() => exitBoard())
+      .then(() => playWarmup(then, i + 1));
+  };
+  if (lesson.hintAfter) {
+    load(lesson.puzzle, solved, undefined, lesson.hintAfter);
+    hud.setMode('warmup');
+    hud.hint(lesson.teach, 5000);
+    return;
+  }
   const start = parsePuzzle(lesson.puzzle);
   const path = [stateKey(start)];
   let st = start;
@@ -536,24 +601,13 @@ function playWarmup(then: () => void, i = 0) {
     st = applyMove(st, d).state;
     path.push(stateKey(st));
   }
-  load(
-    lesson.puzzle,
-    () => {
-      hud.ghost(null);
-      hud.hint(lesson.done, 1800);
-      void celebrate()
-        .then(() => settleParticles(900))
-        .then(() => exitBoard())
-        .then(() => playWarmup(then, i + 1));
-    },
-    (state) => {
-      const step = path.indexOf(stateKey(state));
-      const next = step >= 0 ? lesson.puzzle.solution[step] : undefined;
-      hud.ghost(next ?? null);
-      if (step < 0) hud.hint('Not quite. Undo and follow the finger', 0);
-      else if (next) hud.hint(lesson.teach, 0);
-    },
-  );
+  load(lesson.puzzle, solved, (state) => {
+    const step = path.indexOf(stateKey(state));
+    const next = step >= 0 ? lesson.puzzle.solution[step] : undefined;
+    hud.ghost(next ?? null);
+    if (step < 0) hud.hint('Not quite. Undo and follow the finger', 0);
+    else if (next) hud.hint(lesson.teach, 0);
+  });
 }
 
 // Frame loop: render only while something moves; adapt quality from real frame times.

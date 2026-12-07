@@ -14,21 +14,29 @@ export type Hud = {
   setMode(mode: 'play' | 'practice' | 'warmup'): void;
   hint(text: string | null, ms?: number): void;
   pulseUndo(): void;
+  /** The dead-end card in the middle of the screen. It never blocks Undo or Restart. */
+  deadEnd(on: boolean): void;
   pulse(which: 'undo' | 'restart' | 'hint'): void;
   /** The Hint button appears once a player has been stuck for a while. */
   showHintButton(on: boolean): void;
+  /** A Skip-tutorial button calling `onSkip`; null hides it. */
+  showSkip(onSkip: (() => void) | null): void;
   hide(): void;
   /** One chip per ring; filled chips are solid. */
   setGoal(rings: { color: string; filled: boolean }[]): void;
   /** Ghost finger demonstrating a swipe; null hides it. */
   ghost(dir: 'up' | 'down' | 'left' | 'right' | null): void;
+  ghosting(): boolean;
 };
 
 export function createHud(root: HTMLElement, h: { onUndo(): void; onRestart(): void; onMute(): void; onHint(): void }): Hud {
   root.innerHTML = `
     <header class="hud-top">
       <div class="hud-title"><span class="wordmark"><svg class="mark" viewBox="0 0 30 20" aria-hidden="true"><defs><clipPath id="mk-a"><circle cx="10" cy="10" r="8.5"/></clipPath></defs><circle cx="10" cy="10" r="8.5" fill="#ff3b4e"/><circle cx="20" cy="10" r="8.5" fill="#2f6bff"/><circle cx="20" cy="10" r="8.5" fill="#9a5bff" clip-path="url(#mk-a)"/></svg>Blend</span><span class="hud-day" data-day></span></div>
-      <button class="icon-btn" data-mute aria-label="Mute">${ICON.sound}</button>
+      <div class="hud-tools">
+        <button class="skip-btn" data-skip hidden aria-label="Skip the tutorial">Skip ›</button>
+        <button class="icon-btn" data-mute aria-label="Mute">${ICON.sound}</button>
+      </div>
     </header>
     <div class="hud-score" aria-live="polite">
       <span class="moves" data-moves>0</span>
@@ -36,6 +44,10 @@ export function createHud(root: HTMLElement, h: { onUndo(): void; onRestart(): v
     </div>
     <div class="goal" data-goal aria-label="Rings filled"></div>
     <p class="hint" data-hint role="status"></p>
+    <div class="deadend" data-deadend role="alert" aria-live="assertive">
+      <b>Dead end</b>
+      <span>No way to fill every ring from here.<br />Undo or Restart.</span>
+    </div>
     <div class="ghost" data-ghost aria-hidden="true"><span></span></div>
     <footer class="hud-bottom">
       <button class="pill-btn" data-undo>${ICON.undo}<span>Undo</span></button>
@@ -54,6 +66,7 @@ export function createHud(root: HTMLElement, h: { onUndo(): void; onRestart(): v
   const hintEl = q<HTMLElement>('[data-hint]');
   const goal = q<HTMLElement>('[data-goal]');
   const ghostEl = q<HTMLElement>('[data-ghost]');
+  const deadEl = q<HTMLElement>('[data-deadend]');
   const undo = q<HTMLButtonElement>('[data-undo]');
   undo.addEventListener('click', h.onUndo);
   const restart = q<HTMLButtonElement>('[data-restart]');
@@ -61,6 +74,9 @@ export function createHud(root: HTMLElement, h: { onUndo(): void; onRestart(): v
   const hintBtn = q<HTMLButtonElement>('[data-hintbtn]');
   hintBtn.addEventListener('click', h.onHint);
   const btns = { undo, restart, hint: hintBtn };
+  const skip = q<HTMLButtonElement>('[data-skip]');
+  let onSkip: (() => void) | null = null;
+  skip.addEventListener('click', () => onSkip?.());
   mute.addEventListener('click', h.onMute);
   // Keep taps on the HUD from becoming swipes.
   root.querySelectorAll('button').forEach((b) => b.addEventListener('pointerdown', (e) => e.stopPropagation()));
@@ -88,6 +104,9 @@ export function createHud(root: HTMLElement, h: { onUndo(): void; onRestart(): v
       hintEl.classList.toggle('show', !!text);
       if (text && ms > 0) hintTimer = window.setTimeout(() => hintEl.classList.remove('show'), ms);
     },
+    deadEnd(on) {
+      deadEl.classList.toggle('show', on);
+    },
     pulseUndo() {
       this.pulse('undo');
     },
@@ -96,6 +115,10 @@ export function createHud(root: HTMLElement, h: { onUndo(): void; onRestart(): v
       b.classList.remove('pulse');
       void b.offsetWidth;
       b.classList.add('pulse');
+    },
+    showSkip(fn) {
+      onSkip = fn;
+      skip.hidden = !fn;
     },
     showHintButton(on) {
       hintBtn.hidden = !on;
@@ -108,6 +131,7 @@ export function createHud(root: HTMLElement, h: { onUndo(): void; onRestart(): v
     ghost(dir) {
       ghostEl.className = dir ? `ghost show ${dir}` : 'ghost';
     },
+    ghosting: () => ghostEl.classList.contains('show'),
     hide() {
       root.classList.add('hidden');
       root.inert = true;

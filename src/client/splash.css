@@ -131,15 +131,8 @@ body {
   box-shadow: 0 3px 0 #b9a998;
 }
 .c.socket {
-  background: #ebe5dd radial-gradient(circle, #d9d0c4 0 38%, var(--c) 40% 52%, transparent 54%);
-  gap: 1px;
-  grid-auto-flow: column;
-}
-.c.socket em {
-  width: 15%;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: var(--p);
+  /* Ring with its target color as the floor, matching the 3D board. */
+  background: #ebe5dd radial-gradient(circle, color-mix(in srgb, var(--c) 78%, #000) 0 38%, var(--c) 40% 52%, transparent 54%);
 }
 .blob {
   width: 78%;

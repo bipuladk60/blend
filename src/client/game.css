@@ -207,6 +207,28 @@ svg {
 .pill-btn.pulse {
   animation: pulse 0.9s ease 2;
 }
+.hud-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.skip-btn {
+  white-space: nowrap;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 650;
+  color: var(--ink);
+  min-height: 36px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--card);
+  box-shadow: 0 1px 2px rgba(29, 27, 34, 0.06), 0 8px 24px -12px rgba(29, 27, 34, 0.18);
+  cursor: pointer;
+}
+.skip-btn[hidden] {
+  display: none;
+}
 /* Appears only once a player has been stuck for a while; warm so it reads as help, not a control. */
 .hint-btn {
   color: #6b4a00;
@@ -511,6 +533,42 @@ svg {
 }
 
 /* Ghost finger: demonstrates the next swipe during the lessons */
+.deadend {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  z-index: 5;
+  display: grid;
+  gap: 4px;
+  justify-items: center;
+  max-width: min(320px, 84vw);
+  padding: 18px 24px 20px;
+  border-radius: 24px;
+  text-align: center;
+  color: #fff;
+  background: rgba(29, 27, 34, 0.9);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 18px 48px -16px rgba(29, 27, 34, 0.5);
+  /* The board stays visible and the buttons stay live: this card never takes input. */
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.85);
+  transition: opacity 0.25s ease, transform 0.35s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+.deadend.show {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+}
+.deadend b {
+  font-size: 24px;
+  font-weight: 800;
+}
+.deadend span {
+  font-size: 15px;
+  line-height: 1.35;
+  opacity: 0.85;
+}
 .ghost {
   position: fixed;
   left: 50%;
@@ -531,8 +589,8 @@ svg {
   width: 52px;
   height: 52px;
   border-radius: 50%;
-  background: rgba(29, 27, 34, 0.16);
-  border: 3px solid rgba(255, 255, 255, 0.95);
+  background: rgba(29, 27, 34, 0.5);
+  border: 3px solid #fff;
   box-shadow: 0 6px 18px rgba(29, 27, 34, 0.25);
   animation: ghost-x 1.5s cubic-bezier(0.45, 0, 0.25, 1) infinite;
 }

@@ -3,7 +3,9 @@ import { PAR_BANDS, weekdayOf } from './day';
 import { parsePuzzle } from './puzzle';
 import { applyMove, isSolved } from './rules/move';
 import { solve } from './rules/solver';
-import { puzzleForDay, VAULT, WARMUP } from './vault';
+import { LESSONS, puzzleForDay, VAULT, WARMUP } from './vault';
+import { analyse } from './rules/solver';
+import { DIRS } from './rules/types';
 
 describe('vault', () => {
   test('has at least 45 days', () => {
@@ -47,5 +49,27 @@ describe('vault', () => {
 
   test('days past the vault wrap around', () => {
     expect(puzzleForDay(VAULT.length + 1)).toEqual(VAULT[0]);
+  });
+
+  test.each(LESSONS.map((p) => [p.id, p] as const))('lesson %s: stored solution is a shortest one', (_id, p) => {
+    const s = parsePuzzle(p);
+    let st = s;
+    for (const d of p.solution) st = applyMove(st, d).state;
+    expect(isSolved(st)).toBe(true);
+    expect(p.solution.length).toBe(p.par);
+    if (p.par > 1) expect(solve(s, p.par - 1, 1_000_000)).toBeNull();
+  });
+
+  test('the tutorial ramps up: par never drops, and the last two lessons have dead-end openings', () => {
+    const pars = LESSONS.map((p) => p.par);
+    expect([...pars].sort((a, b) => a - b)).toEqual(pars);
+    for (const p of LESSONS.slice(-2)) {
+      const s = parsePuzzle(p);
+      const dead = DIRS.filter((d) => {
+        const r = applyMove(s, d);
+        return r.changed && analyse(r.state, 500_000).verdict === 'stuck';
+      });
+      expect(dead.length).toBeGreaterThanOrEqual(2);
+    }
   });
 });
