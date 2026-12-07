@@ -15,7 +15,7 @@ export type Hud = {
   hint(text: string | null, ms?: number): void;
   pulseUndo(): void;
   /** The dead-end card in the middle of the screen. It never blocks Undo or Restart. */
-  deadEnd(on: boolean): void;
+  deadEnd(on: boolean, boardTop?: () => number): void;
   pulse(which: 'undo' | 'restart' | 'hint'): void;
   /** The Hint button appears once a player has been stuck for a while. */
   showHintButton(on: boolean): void;
@@ -84,6 +84,17 @@ export function createHud(root: HTMLElement, h: { onUndo(): void; onRestart(): v
 
   let hintTimer = 0;
   let deadTimer = 0;
+  let deadBoardTop: () => number = () => Infinity;
+  const PILL_H = 40;
+  /** Under the ring chips when the board leaves room there; otherwise just above Undo/Restart (wide screens). */
+  const placeDock = () => {
+    const under = goal.getBoundingClientRect().bottom + 12;
+    const top = under + PILL_H + 8 <= deadBoardTop() ? under : undo.getBoundingClientRect().top - PILL_H - 14;
+    deadEl.style.setProperty('--dock-top', `${Math.round(top)}px`);
+  };
+  window.addEventListener('resize', () => {
+    if (deadEl.classList.contains('docked')) placeDock();
+  });
   return {
     setMoves(n) {
       moves.textContent = String(n);
@@ -106,18 +117,21 @@ export function createHud(root: HTMLElement, h: { onUndo(): void; onRestart(): v
       hintEl.classList.toggle('show', !!text);
       if (text && ms > 0) hintTimer = window.setTimeout(() => hintEl.classList.remove('show'), ms);
     },
-    deadEnd(on) {
+    deadEnd(on, boardTop) {
       window.clearTimeout(deadTimer);
       if (!on) {
         deadEl.classList.remove('show', 'docked');
         return;
       }
+      if (boardTop) deadBoardTop = boardTop;
       if (deadEl.classList.contains('show')) return;
-      // Centered first so it is noticed, then it tucks under the ring chips so the whole board is visible
-      // while the player chooses between Undo and Restart.
-      deadEl.style.setProperty('--dock-top', `${Math.round(goal.getBoundingClientRect().bottom + 12)}px`);
+      // Centered first so it is noticed, then it tucks away so the whole board is visible while the player
+      // chooses between Undo and Restart.
       deadEl.classList.add('show');
-      deadTimer = window.setTimeout(() => deadEl.classList.add('docked'), 1500);
+      deadTimer = window.setTimeout(() => {
+        placeDock();
+        deadEl.classList.add('docked');
+      }, 1500);
     },
     pulseUndo() {
       this.pulse('undo');

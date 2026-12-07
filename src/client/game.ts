@@ -175,6 +175,21 @@ let stuck = false;
 let inDaily = false;
 let stuckTimer = 0;
 const reach = createReach();
+/** Screen y of the board's back rim (its highest on-screen point), for keeping overlays clear of it. */
+function boardTopPx(): number {
+  const st = controller?.state;
+  if (!st) return Infinity;
+  const rect = canvas.getBoundingClientRect();
+  let top = Infinity;
+  for (const x of [-1, st.w]) {
+    const p = stage.cellToWorld(x, -1);
+    p.y = 0.35;
+    p.project(stage.camera);
+    top = Math.min(top, rect.top + ((1 - p.y) / 2) * rect.height);
+  }
+  return top;
+}
+
 /** One search per board, shared by the dead-end check and the Hint button (a second request would cancel the first). */
 let lastCheck: { state: State; p: Promise<Analysis> } | null = null;
 function analysisFor(st: State): Promise<Analysis> {
@@ -248,7 +263,7 @@ async function useHint() {
   hintBusy = false;
   if (controller?.state !== st) return;
   if (a.verdict === 'stuck') {
-    hud.deadEnd(true);
+    hud.deadEnd(true, boardTopPx);
     hud.pulse('undo');
     return;
   }
@@ -285,7 +300,7 @@ function checkStuck() {
       if (verdict === 'stuck' && stuck) return; // undid into another dead end: keep the warning, no second buzz
       if (verdict === 'stuck' && !stuck) {
         stuck = true;
-        hud.deadEnd(true);
+        hud.deadEnd(true, boardTopPx);
         hud.pulseUndo();
         haptic([30, 60, 30]);
       } else if (verdict !== 'stuck' && stuck) {
@@ -531,7 +546,7 @@ function exitBoard(): Promise<void> {
 type Lesson = { puzzle: Puzzle; title: string; teach: string; done: string; hintAfter?: number };
 const LESSONS: Lesson[] = [
   { puzzle: LESSON_SLIDE, title: 'Lesson 1/5', teach: 'Swipe to slide paint into its ring', done: 'Every ring needs its own color' },
-  { puzzle: WARMUP, title: 'Lesson 2/5', teach: 'Collide red + yellow to make orange', done: 'Also: yellow + blue = green, red + blue = purple' },
+  { puzzle: WARMUP, title: 'Lesson 2/5', teach: 'Collide red + yellow to make orange', done: 'Mixed! Also: yellow + blue = green, red + blue = purple' },
   {
     puzzle: LESSON_STONES,
     title: 'Lesson 3/5',
