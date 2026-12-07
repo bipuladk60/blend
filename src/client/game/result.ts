@@ -10,6 +10,8 @@ export type ResultInput = {
   result: SolveResponse;
   fills: Color[];
   loggedIn: boolean;
+  /** The player already posted their result comment for this day. */
+  commented: boolean;
   practice: boolean;
   msUntilNext: number;
 };
@@ -59,10 +61,12 @@ export function showResult(root: HTMLElement, r: ResultInput, h: ResultHandlers)
       <div class="res-actions">
         ${
           r.loggedIn
-            ? `<button class="btn primary" data-comment>Comment my result</button>`
+            ? r.commented
+              ? `<button class="btn primary done" disabled>Already in the comments</button>`
+              : `<button class="btn primary" data-comment>Comment my result</button>`
             : `<p class="res-note">Log in to Reddit to save your streak and share your result.</p>`
         }
-        ${over > 0 ? `<button class="btn ghost" data-retry>Try again for par</button>` : ''}
+        ${over > 0 ? `<button class="btn ghost" data-retry>Try again for par</button>` : r.practice ? '' : `<button class="btn ghost" data-retry>Play again</button>`}
       </div>
       <p class="res-next">Next Blend in <b data-next>${fmtCountdown(r.msUntilNext)}</b></p>
     </div>`;
@@ -94,8 +98,7 @@ export function showResult(root: HTMLElement, r: ResultInput, h: ResultHandlers)
   const calm = reducedMotion();
   const sheet = root.querySelector('.sheet');
   const tl = gsap.timeline();
-  tl.fromTo(root, { backgroundColor: 'rgba(251,247,242,0)' }, { backgroundColor: 'rgba(251,247,242,0.55)', duration: 0.5 });
-  if (calm) tl.fromTo(sheet, { opacity: 0 }, { opacity: 1, duration: 0.3 }, 0);
+    if (calm) tl.fromTo(sheet, { opacity: 0 }, { opacity: 1, duration: 0.3 }, 0);
   else {
     tl.fromTo(sheet, { y: 60, opacity: 0, scale: 0.97 }, { y: 0, opacity: 1, scale: 1, duration: 0.7, ease: 'expo.out' }, 0.05);
     tl.from(root.querySelectorAll('.chip'), { scale: 0, duration: 0.5, stagger: 0.07, ease: 'back.out(3)' }, 0.25);

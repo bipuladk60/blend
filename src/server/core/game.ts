@@ -29,9 +29,19 @@ async function stats(day: number): Promise<DayStats> {
   };
 }
 
+function parseFills(raw: string | undefined): Color[] {
+  return [...(raw ?? '')].flatMap((c): Color[] => (c === 'R' || c === 'Y' || c === 'B' || c === 'O' || c === 'G' || c === 'P' || c === 'M' ? [c] : []));
+}
+
 async function userDay(uid: string, day: number): Promise<UserDay> {
   const [h, rank] = await Promise.all([redis.hGetAll(keys.userDay(uid, day)), redis.zRank(keys.leaderboard(day), uid)]);
-  return { firstMoves: num(h.firstMoves), bestMoves: num(h.bestMoves), rank: rank == null ? null : rank + 1 };
+  return {
+    firstMoves: num(h.firstMoves),
+    bestMoves: num(h.bestMoves),
+    rank: rank == null ? null : rank + 1,
+    fills: parseFills(h.fills),
+    commented: h.commented === '1',
+  };
 }
 
 async function currentStreak(uid: string, today: number): Promise<number> {
@@ -48,7 +58,7 @@ async function extendStreak(uid: string, day: number): Promise<void> {
   await redis.hSet(keys.user(uid), { lastDay: String(day), streak: String(streak) });
 }
 
-const EMPTY_USER: UserDay = { firstMoves: null, bestMoves: null, rank: null };
+const EMPTY_USER: UserDay = { firstMoves: null, bestMoves: null, rank: null, fills: [], commented: false };
 
 export async function getState(player: Player | null, postDay: number | null, now: number): Promise<StateResponse> {
   const today = dayNumber(now);
@@ -136,8 +146,7 @@ export async function resultComment(uid: string, day: number): Promise<string | 
   const h = await redis.hGetAll(keys.userDay(uid, day));
   const first = num(h.firstMoves);
   if (first == null) return null;
-  const fills = [...(h.fills ?? '')].flatMap((c): Color[] => (c === 'R' || c === 'Y' || c === 'B' || c === 'O' || c === 'G' || c === 'P' || c === 'M' ? [c] : []));
-  return commentText(day, first, puzzleForDay(day).par, fills);
+  return commentText(day, first, puzzleForDay(day).par, parseFills(h.fills));
 }
 
 /** Reserve the one result comment a user may post per day. False if it was already taken. */

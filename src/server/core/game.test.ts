@@ -14,7 +14,7 @@ test('fresh state: first time, nothing solved', async () => {
   expect(s.day).toBe(3);
   expect(s.isToday).toBe(true);
   expect(s.firstTime).toBe(true);
-  expect(s.user).toEqual({ firstMoves: null, bestMoves: null, rank: null });
+  expect(s.user).toEqual({ firstMoves: null, bestMoves: null, rank: null, fills: [], commented: false });
   expect(s.streak).toBe(0);
   expect(s.stats).toEqual({ solvedCount: 0, top: [] });
   expect((await getState(userA, null, at(3))).firstTime).toBe(false);

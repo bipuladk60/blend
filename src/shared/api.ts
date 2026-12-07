@@ -1,9 +1,11 @@
 import type { Puzzle } from './puzzle';
 import type { Action } from './rules/replay';
+import type { Color } from './rules/types';
 
 export type LeaderRow = { username: string; moves: number };
 export type DayStats = { solvedCount: number; top: LeaderRow[] };
-export type UserDay = { firstMoves: number | null; bestMoves: number | null; rank: number | null };
+/** `fills`: socket colors in the order the first clear filled them (empty until solved). */
+export type UserDay = { firstMoves: number | null; bestMoves: number | null; rank: number | null; fills: Color[]; commented: boolean };
 
 export type StateResponse = {
   day: number;

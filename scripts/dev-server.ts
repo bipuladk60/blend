@@ -8,6 +8,8 @@ import { extname, join, normalize } from 'node:path';
 import type { SolveResponse, StateResponse } from '../src/shared/api';
 import { dayNumber, msUntilNextDay } from '../src/shared/day';
 import { parsePuzzle } from '../src/shared/puzzle';
+import { fillOrder } from '../src/shared/rules/fills';
+import type { Color } from '../src/shared/rules/types';
 import { replay, type Action } from '../src/shared/rules/replay';
 import { puzzleForDay } from '../src/shared/vault';
 
@@ -15,6 +17,7 @@ const PORT = Number(process.env.HARNESS_PORT ?? 3012);
 const ROOT = join(import.meta.dirname, '..', 'dist', 'client');
 const TYPES: Record<string, string> = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.glb': 'model/gltf-binary', '.hdr': 'application/octet-stream', '.png': 'image/png', '.json': 'application/json', '.woff2': 'font/woff2', '.map': 'application/json' };
 const solves = new Map<string, number>(); // `${user}:${day}` -> first moves
+const fillsFor = new Map<string, Color[]>();
 const seen = new Set<string>();
 
 function pageParams(referer: string | undefined) {
@@ -43,7 +46,7 @@ createServer((req, res) => {
       puzzle: puzzleForDay(day),
       username: user === 'anon' ? null : 'devuser',
       firstTime: first,
-      user: { firstMoves, bestMoves: firstMoves, rank: firstMoves ? 1 : null },
+      user: { firstMoves, bestMoves: firstMoves, rank: firstMoves ? 1 : null, fills: fillsFor.get(key) ?? [], commented: false },
       streak: 4,
       stats: { solvedCount: 1287, top: [{ username: 'paintpro', moves: 5 }, { username: 'devuser', moves: 6 }] },
       msUntilNext: msUntilNextDay(Date.now()),
@@ -60,9 +63,12 @@ createServer((req, res) => {
       if (!r.ok || !r.solved) return json(400, { status: 'error', message: r.ok ? 'not solved' : r.reason });
       const key = `${user}:${b.day}`;
       const firstClear = !solves.has(key);
-      if (firstClear) solves.set(key, r.moves);
+      if (firstClear) {
+        solves.set(key, r.moves);
+        fillsFor.set(key, fillOrder(parsePuzzle(p), b.actions as Action[]));
+      }
       const first = solves.get(key) ?? r.moves;
-      const body: SolveResponse = { moves: r.moves, par: p.par, perfect: first === p.par, firstClear, user: { firstMoves: first, bestMoves: Math.min(first, r.moves), rank: 214 }, streak: 5, stats: { solvedCount: 1288, top: [{ username: 'paintpro', moves: p.par }, { username: 'mixmaster', moves: p.par }, { username: 'devuser', moves: first }] } };
+      const body: SolveResponse = { moves: r.moves, par: p.par, perfect: first === p.par, firstClear, user: { firstMoves: first, bestMoves: Math.min(first, r.moves), rank: 214, fills: fillsFor.get(key) ?? [], commented: false }, streak: 5, stats: { solvedCount: 1288, top: [{ username: 'paintpro', moves: p.par }, { username: 'mixmaster', moves: p.par }, { username: 'devuser', moves: first }] } };
       return json(200, body);
     });
     return;
