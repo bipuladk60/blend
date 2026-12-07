@@ -4,7 +4,7 @@ import type { Dir, State, TraceEvent } from '../../shared/rules/types';
 
 /** The renderer only animates what the rules decided. */
 export type BlobRenderer = {
-  reset(s: State): void;
+  reset(s: State, animated?: boolean): void;
   play(events: TraceEvent[], next: State): Promise<void>;
   fastForward(): void;
   blocked?(d: Dir): void;
@@ -53,7 +53,7 @@ export function createController(start: State, r: BlobRenderer, hooks: Controlle
       if (!prev) return;
       actions.push('undo');
       state = prev;
-      r.reset(state);
+      r.reset(state, true);
       hooks.onChange(moves);
       return;
     }
@@ -62,7 +62,7 @@ export function createController(start: State, r: BlobRenderer, hooks: Controlle
       actions.push('restart');
       history = [];
       state = start;
-      r.reset(state);
+      r.reset(state, true);
       hooks.onChange(moves);
       return;
     }

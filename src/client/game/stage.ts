@@ -9,6 +9,9 @@ export type Stage = {
   camera: THREE.PerspectiveCamera;
   key: THREE.DirectionalLight;
   tier: Tier;
+  /** Camera rest position and look target; effects add offsets to these each frame. */
+  camBase: THREE.Vector3;
+  lookAt: THREE.Vector3;
   /** Board cell (x, y) to world position on the floor plane. */
   cellToWorld(x: number, y: number, out?: THREE.Vector3): THREE.Vector3;
   fit(w: number, h: number): void;
@@ -17,7 +20,7 @@ export type Stage = {
   dispose(): void;
 };
 
-const TILT = THREE.MathUtils.degToRad(52);
+const TILT = THREE.MathUtils.degToRad(46);
 
 export function createStage(canvas: HTMLCanvasElement, tier: Tier): Stage {
   const s = tierSettings(tier, window.devicePixelRatio || 1);
@@ -56,12 +59,16 @@ export function createStage(canvas: HTMLCanvasElement, tier: Tier): Stage {
   const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 100);
   let board = { w: 5, h: 5 };
 
+  const camBase = new THREE.Vector3();
+  const lookAt = new THREE.Vector3(0, -0.15, 0.25);
   const stage: Stage = {
     renderer,
     scene,
     camera,
     key,
     tier,
+    camBase,
+    lookAt,
     cellToWorld(x, y, out = new THREE.Vector3()) {
       return out.set(x - (board.w - 1) / 2, 0, y - (board.h - 1) / 2);
     },
@@ -87,11 +94,12 @@ export function createStage(canvas: HTMLCanvasElement, tier: Tier): Stage {
       const vfov = THREE.MathUtils.degToRad(camera.fov);
       const hfov = 2 * Math.atan(Math.tan(vfov / 2) * camera.aspect);
       const projZ = spanZ * Math.sin(TILT) + 0.8 * Math.cos(TILT);
-      const distX = (spanX / 2) / Math.tan(hfov / 2) / 0.9;
-      const distZ = (projZ / 2) / Math.tan(vfov / 2) / 0.72;
+      const distX = (spanX / 2) / Math.tan(hfov / 2) / 0.96;
+      const distZ = (projZ / 2) / Math.tan(vfov / 2) / 0.8;
       const dist = Math.max(distX, distZ);
-      camera.position.set(0, Math.sin(TILT) * dist, Math.cos(TILT) * dist);
-      camera.lookAt(0, -0.15, 0.25);
+      camBase.set(0, Math.sin(TILT) * dist, Math.cos(TILT) * dist);
+      camera.position.copy(camBase);
+      camera.lookAt(lookAt);
       camera.updateProjectionMatrix();
     },
     setTier(t) {

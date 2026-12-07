@@ -24,9 +24,9 @@ export type TierSettings = { pixelRatio: number; liquidScale: number; bloom: boo
 export function tierSettings(t: Tier, dpr: number): TierSettings {
   switch (t) {
     case 'high':
-      return { pixelRatio: Math.min(dpr, 2), liquidScale: 0.75, bloom: true, antialias: true, particles: 256, shadows: true };
+      return { pixelRatio: Math.min(dpr, 1.6), liquidScale: 0.75, bloom: true, antialias: true, particles: 256, shadows: true };
     case 'mid':
-      return { pixelRatio: Math.min(dpr, 1.5), liquidScale: 0.5, bloom: true, antialias: true, particles: 128, shadows: true };
+      return { pixelRatio: Math.min(dpr, 1.15), liquidScale: 0.5, bloom: true, antialias: true, particles: 128, shadows: true };
     case 'low':
       return { pixelRatio: 1, liquidScale: 0, bloom: false, antialias: false, particles: 48, shadows: false };
   }
