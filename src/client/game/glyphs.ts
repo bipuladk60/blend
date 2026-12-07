@@ -53,8 +53,8 @@ export function glyphTexture(color: Color): THREE.CanvasTexture {
     const parts = RECIPE[color];
     parts.forEach((p, i) => {
       ctx.fillStyle = PAINT[p];
-      const cx = parts.length === 1 ? n / 2 : n * (i === 0 ? 0.3 : 0.7);
-      draw(ctx, GLYPH[p], n, cx, parts.length === 1 ? 1 : 0.62);
+      const cx = parts.length === 1 ? n / 2 : n * (i === 0 ? 0.28 : 0.72);
+      draw(ctx, GLYPH[p], n, cx, parts.length === 1 ? 1.1 : 0.78);
     });
   }
   const tex = new THREE.CanvasTexture(canvas);

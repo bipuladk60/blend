@@ -1,7 +1,7 @@
 import fc from 'fast-check';
 import { describe, expect, test } from 'vitest';
 import { applyMove, isSolved } from './move';
-import { solve } from './solver';
+import { reachability, solve } from './solver';
 import { board } from './test-board';
 import { DIRS, type Dir, type State } from './types';
 
@@ -51,5 +51,24 @@ describe('solve', () => {
       }),
       { numRuns: 300 },
     );
+  });
+});
+
+describe('reachability', () => {
+  test('a board with a path to every ring is winnable', () => {
+    expect(reachability(board(['R..r']), 10_000)).toBe('winnable');
+  });
+
+  test('a board whose only paint is mud can never be won', () => {
+    expect(reachability(board(['M..r', '....']), 10_000)).toBe('stuck');
+  });
+
+  test('a ring whose colour can no longer be made is stuck', () => {
+    // Only a blue drop is left for a red ring.
+    expect(reachability(board(['B...', '...r']), 10_000)).toBe('stuck');
+  });
+
+  test('running out of search budget is "unknown", never "stuck"', () => {
+    expect(reachability(board(['R.Y.B.', '......', '.B.Y.R', 'o.g.p.']), 1)).toBe('unknown');
   });
 });

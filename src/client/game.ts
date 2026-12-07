@@ -5,7 +5,7 @@ import type { Action } from '../shared/rules/replay';
 import type { SolveResponse, StateResponse } from '../shared/api';
 import type { Color, State } from '../shared/rules/types';
 import { applyMove } from '../shared/rules/move';
-import { stateKey } from '../shared/rules/solver';
+import { reachability, stateKey } from '../shared/rules/solver';
 import { LESSON_SLIDE, WARMUP } from '../shared/vault';
 import { PAINT } from './game/palette';
 import { createAnimator, ease } from './game/anim';
@@ -93,11 +93,34 @@ blobs.blocked = (d) => {
 };
 
 const shownHints = new Set<string>();
-function hintOnce(key: string, text: string, also?: () => void) {
-  if (shownHints.has(key)) return;
+/** Teaching hints show once per device. localStorage only remembers which tips were seen; no game state lives there. */
+function seenHint(key: string): boolean {
+  if (shownHints.has(key)) return true;
+  try {
+    return localStorage.getItem(`blend:tip:${key}`) === '1';
+  } catch {
+    return false;
+  }
+}
+function hintOnce(key: string, text: string, also?: () => void, ms = 2200) {
+  if (seenHint(key) || stuck) return;
+  lastTipAt = performance.now();
   shownHints.add(key);
-  hud.hint(text, 2200);
+  try {
+    localStorage.setItem(`blend:tip:${key}`, '1');
+  } catch {
+    /* private mode: once per session is fine */
+  }
+  hud.hint(text, ms);
   also?.();
+}
+
+function undo() {
+  if (!controller || controller.moves === 0) return;
+  controller.undo();
+  if (stuck) hud.hint(null);
+  stuck = false;
+  hintOnce('undo', 'Undo rewinds, but every swipe counts', undefined, 3200);
 }
 
 let liquid: Liquid | null = null;
@@ -119,8 +142,12 @@ let controller: Controller | null = null;
 let state: StateResponse | null = null;
 
 const hud = createHud(hudRoot, {
-  onUndo: () => controller?.undo(),
-  onRestart: () => controller?.restart(),
+  onUndo: undo,
+  onRestart: () => {
+    if (stuck) hud.hint(null);
+    stuck = false;
+    controller?.restart();
+  },
   onMute: () => {
     muted = !muted;
     audio.setMuted(muted);
@@ -132,6 +159,35 @@ function updateGoal() {
   const st = controller?.state;
   if (!st) return;
   hud.setGoal(st.cells.flatMap((c) => (c.kind === 'socket' ? [{ color: PAINT[c.color], filled: c.filled }] : [])));
+}
+
+let stuck = false;
+let stuckTimer = 0;
+let lastTipAt = 0;
+const STUCK_TEXT = 'Dead end: no way to win from here. Undo!';
+/** Once the swipe's animation settles, say so if no sequence of swipes can fill every ring any more. */
+function checkStuck() {
+  window.clearTimeout(stuckTimer);
+  const run = () => {
+    if (anim.busy) {
+      stuckTimer = window.setTimeout(run, 80);
+      return;
+    }
+    const st = controller?.state;
+    if (!st) return;
+    const verdict = reachability(st, 150_000);
+    if (verdict === 'stuck' && !stuck) {
+      stuck = true;
+      hud.hint(STUCK_TEXT, 0);
+      hud.pulseUndo();
+      haptic([30, 60, 30]);
+    } else if (verdict !== 'stuck' && stuck) {
+      stuck = false;
+      // Leave a teaching tip that was just shown (e.g. the undo tip) on screen.
+      if (performance.now() - lastTipAt > 400) hud.hint(null);
+    }
+  };
+  stuckTimer = window.setTimeout(run, 80);
 }
 
 function load(p: Puzzle, onSolved: (actions: Action[], moves: number) => void, onMove?: (state: State) => void) {
@@ -162,12 +218,15 @@ function load(p: Puzzle, onSolved: (actions: Action[], moves: number) => void, o
   hud.setPar(p.par);
   hud.setMoves(0);
   dropsThisPuzzle = 0;
+  stuck = false;
+  const watchStuck = !onMove;
   controller = createController(s, blobs, {
     onSolved,
     onChange: (m) => {
       hud.setMoves(m);
       updateGoal();
       if (controller) onMove?.(controller.state);
+      if (watchStuck) checkStuck();
       markDirty();
     },
     onEvents: () => {
@@ -197,8 +256,12 @@ async function celebrate() {
 
 attachInput(canvas, {
   onDir: (d) => controller?.swipe(d),
-  onUndo: () => controller?.undo(),
-  onRestart: () => controller?.restart(),
+  onUndo: undo,
+  onRestart: () => {
+    if (stuck) hud.hint(null);
+    stuck = false;
+    controller?.restart();
+  },
 });
 
 /** Ease the board into `to` (a viewport region, or null for the whole screen). */
@@ -289,6 +352,10 @@ function playDaily(st: StateResponse, replay = false) {
       .then(([r]) => openResult(st, r, practice ? fillOrder(start, actions) : r.user.fills, practice || !r.firstClear))
       .catch((e: unknown) => hud.hint(e instanceof Error ? e.message : 'Could not save your result', 4000));
   });
+  if (first == null || replay) {
+    const rings = st.puzzle.rows.join('').replace(/[^rybogp]/g, '').length;
+    hintOnce('par', `Fill all ${rings} rings. Par ${st.puzzle.par} = fewest swipes possible`, undefined, 4500);
+  }
   if (first != null && !replay) {
     const recorded: SolveResponse = {
       moves: first,
@@ -334,7 +401,7 @@ function exitBoard(): Promise<void> {
 
 type Lesson = { puzzle: Puzzle; title: string; teach: string; done: string };
 const LESSONS: Lesson[] = [
-  { puzzle: LESSON_SLIDE, title: 'How to play · 1/2', teach: 'Swipe to slide paint into its ring', done: 'Every ring needs its own colour' },
+  { puzzle: LESSON_SLIDE, title: 'How to play · 1/2', teach: 'Swipe to slide paint into its ring', done: 'Every ring needs its own color' },
   { puzzle: WARMUP, title: 'How to play · 2/2', teach: 'Collide red + yellow to make orange', done: 'Fill every ring to win. Now the real one!' },
 ];
 
@@ -369,7 +436,7 @@ function playWarmup(then: () => void, i = 0) {
       const step = path.indexOf(stateKey(state));
       const next = step >= 0 ? lesson.puzzle.solution[step] : undefined;
       hud.ghost(next ?? null);
-      if (step < 0) hud.hint('Not quite. Tap Restart and follow the finger', 0);
+      if (step < 0) hud.hint('Not quite. Undo and follow the finger', 0);
       else if (next) hud.hint(lesson.teach, 0);
     },
   );

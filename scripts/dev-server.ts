@@ -46,9 +46,9 @@ createServer((req, res) => {
       puzzle: puzzleForDay(day),
       username: user === 'anon' ? null : 'devuser',
       firstTime: first,
-      user: { firstMoves, bestMoves: firstMoves, rank: firstMoves ? 1 : null, fills: fillsFor.get(key) ?? [], commented },
+      user: { firstMoves, bestMoves: firstMoves, rank: firstMoves ? 214 : null, fills: fillsFor.get(key) ?? [], commented },
       streak: 4,
-      stats: { solvedCount: 1287, top: [{ username: 'paintpro', moves: 5 }, { username: 'devuser', moves: 6 }] },
+      stats: { solvedCount: 1287, top: [{ username: 'paintpro', moves: puzzleForDay(day).par }, { username: 'mixmaster', moves: puzzleForDay(day).par + 2 }] },
       msUntilNext: msUntilNextDay(Date.now()),
     };
     return json(200, body);

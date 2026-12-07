@@ -45,3 +45,30 @@ export function solve(start: State, maxDepth: number, maxNodes = 400_000): Dir[]
   }
   return null;
 }
+
+export type Reachability = 'winnable' | 'stuck' | 'unknown';
+
+/**
+ * Can every ring still be filled from here, with no limit on swipes?
+ * 'stuck' only when the whole reachable state space was searched; hitting `maxNodes` gives 'unknown'.
+ */
+export function reachability(start: State, maxNodes: number): Reachability {
+  if (isSolved(start)) return 'winnable';
+  const queue: State[] = [start];
+  const seen = new Set([stateKey(start)]);
+  for (let head = 0; head < queue.length; head++) {
+    const state = queue[head];
+    if (!state) continue;
+    for (const d of DIRS) {
+      const r = applyMove(state, d);
+      if (!r.changed) continue;
+      if (r.solved) return 'winnable';
+      const key = stateKey(r.state);
+      if (seen.has(key)) continue;
+      if (seen.size >= maxNodes) return 'unknown';
+      seen.add(key);
+      queue.push(r.state);
+    }
+  }
+  return 'stuck';
+}

@@ -85,7 +85,7 @@ export function buildBoard(stage: Stage, s: State, props: Props): Board {
     group.add(m);
   });
 
-  const glyphPlane = new THREE.PlaneGeometry(0.5, 0.5);
+  const glyphPlane = new THREE.PlaneGeometry(0.54, 0.54);
   owned.push(glyphPlane);
   type Socket = { x: number; y: number; color: Color; filled: boolean; cap: THREE.Group; rim: THREE.MeshPhysicalMaterial | null };
   const sockets: Socket[] = [];
