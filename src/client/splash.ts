@@ -1,9 +1,10 @@
 import { requestExpandedMode } from '@devvit/web/client';
 import type { StateResponse } from '../shared/api';
-import { WEEKDAY_NAMES, weekdayOf } from '../shared/day';
+import { dayNumber, WEEKDAY_NAMES, weekdayOf } from '../shared/day';
 
 const PAINT: Record<string, string> = { R: '#ff3b4e', Y: '#ffc629', B: '#2f6bff', O: '#ff8a1f', G: '#1fc77a', P: '#9a5bff', M: '#7d6654' };
-const DIFFICULTY = ['Hard', 'Hard', 'Harder', 'Harder', 'Tough', 'Brutal', 'Fiendish'];
+/** One distinct label per weekday, ramping with PAR_BANDS (Monday par 10-11 up to Sunday par 16-18). */
+const DIFFICULTY = ['Tricky', 'Hard', 'Harder', 'Tough', 'Tougher', 'Brutal', 'Fiendish'];
 
 const $ = (id: string): HTMLElement => {
   const el = document.getElementById(id);
@@ -41,14 +42,18 @@ function render(st: StateResponse) {
   if (st.streak > 0) chips.push(`<span class="chip streak">${st.streak}-day streak</span>`);
   $('row').innerHTML = chips.join('');
   const play = $('play');
+  // Posts play their own day, so an older post says which Blend it is and points at today's.
+  const today = dayNumber(Date.now());
+  const where = st.subreddit ? `the newest post in r/${st.subreddit}` : 'the newest Blend post';
+  const todayNote = today > st.day ? ` Today’s is #${today}, ${where}.` : '';
   if (st.user.firstMoves != null) {
     const perfect = st.user.firstMoves === st.puzzle.par;
     $('pitch').textContent = st.isToday
       ? `You solved it in ${st.user.firstMoves}${perfect ? ', a perfect score' : ''}. Next Blend in ${countdown(st.msUntilNext)}.`
-      : `You solved this one in ${st.user.firstMoves}.`;
+      : `You solved #${st.day} in ${st.user.firstMoves}.${todayNote}`;
     play.textContent = 'Play again';
   } else if (!st.isToday) {
-    $('pitch').textContent = 'An earlier Blend. Still worth a go.';
+    $('pitch').textContent = `Blend #${st.day} from ${WEEKDAY_NAMES[wd]}.${todayNote}`;
   }
   renderTray(st);
 }
