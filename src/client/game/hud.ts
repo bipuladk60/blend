@@ -53,7 +53,8 @@ export function createHud(root: HTMLElement, h: { onUndo(): void; onRestart(): v
     <div class="countin" data-countin aria-live="assertive"></div>
     <div class="goal" data-goal aria-label="Rings filled"></div>
     <p class="hint" data-hint role="status"></p>
-    <div class="deadend" data-deadend role="alert" aria-live="assertive">
+    <p class="sr-only" data-deadend-sr role="alert"></p>
+    <div class="deadend" data-deadend aria-hidden="true">
       <b>Dead end</b>
       <span class="full">No way to fill every ring from here.<br />Undo or Restart.</span>
       <span class="mini">· Undo or Restart</span>
@@ -77,6 +78,8 @@ export function createHud(root: HTMLElement, h: { onUndo(): void; onRestart(): v
   const goal = q<HTMLElement>('[data-goal]');
   const ghostEl = q<HTMLElement>('[data-ghost]');
   const deadEl = q<HTMLElement>('[data-deadend]');
+  // The visual card is aria-hidden; screen readers hear this live region, which is empty until a real dead end.
+  const deadSr = q<HTMLElement>('[data-deadend-sr]');
   const clockEl = q<HTMLElement>('[data-clock]');
   const countEl = q<HTMLElement>('[data-countin]');
   let clockStart = 0;
@@ -190,10 +193,12 @@ export function createHud(root: HTMLElement, h: { onUndo(): void; onRestart(): v
       window.clearTimeout(deadTimer);
       if (!on) {
         deadEl.classList.remove('show', 'docked');
+        deadSr.textContent = '';
         return;
       }
       if (boardTop) deadBoardTop = boardTop;
       if (deadEl.classList.contains('show')) return;
+      deadSr.textContent = 'Dead end. No way to fill every ring from here. Undo or Restart.';
       // Centered first so it is noticed, then it tucks away so the whole board is visible while the player
       // chooses between Undo and Restart.
       deadEl.classList.add('show');
