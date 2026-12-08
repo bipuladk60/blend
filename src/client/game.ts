@@ -24,6 +24,7 @@ import { fillOrder } from '../shared/rules/fills';
 import { createController, type Controller } from './game/controller';
 import { createHud } from './game/hud';
 import { attachInput } from './game/input';
+import { needsRender } from './game/loop';
 import { BENCH_MIN_FRAMES, DOWNGRADE_WINDOW, shouldDowngrade, tierFromBench, type Tier } from './game/quality';
 import { createStage, type Region } from './game/stage';
 
@@ -757,9 +758,10 @@ function setTierAll(t: Tier) {
 function frame() {
   timer.update();
   const dt = Math.min(100, timer.getDelta() * 1000);
+  const wasMoving = anim.busy || fx.active;
   anim.tick(dt);
   const moving = anim.busy || fx.active || benching;
-  if (!(moving || dirty > 0 || continuous)) {
+  if (!needsRender({ wasMoving, moving, dirty, continuous })) {
     renderedLast = false;
     return;
   }
