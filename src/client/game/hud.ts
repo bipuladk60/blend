@@ -58,7 +58,7 @@ export function createHud(root: HTMLElement, h: { onUndo(): void; onRestart(): v
       <span class="full">No way to fill every ring from here.<br />Undo or Restart.</span>
       <span class="mini">· Undo or Restart</span>
     </div>
-    <div class="ghost" data-ghost aria-hidden="true"><span></span></div>
+    <div class="ghost" data-ghost aria-hidden="true"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5.5 15.5 12 9 18.5" /></svg></span></div>
     <footer class="hud-bottom">
       <button class="pill-btn" data-undo>${ICON.undo}<span>Undo</span></button>
       <button class="pill-btn" data-restart>${ICON.restart}<span>Restart</span></button>
