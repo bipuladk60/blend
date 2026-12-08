@@ -7,7 +7,7 @@ import type { Color, Dir, State } from '../shared/rules/types';
 import { applyMove } from '../shared/rules/move';
 import { stateKey, type Analysis } from '../shared/rules/solver';
 import { createReach } from './game/reach';
-import { LESSON_MINI, LESSON_MUD, LESSON_SLIDE, LESSON_STONES, WARMUP } from '../shared/vault';
+import { LESSON_MINI, LESSON_MUD, LESSON_SLIDE, LESSON_STONES, WARMUP } from '../shared/lessons';
 import { PAINT } from './game/palette';
 import { createAnimator, ease } from './game/anim';
 import { api } from './game/api';

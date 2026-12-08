@@ -3,7 +3,8 @@ import { PAR_BANDS, weekdayOf } from './day';
 import { parsePuzzle } from './puzzle';
 import { applyMove, isSolved } from './rules/move';
 import { solve } from './rules/solver';
-import { LESSON_MUD, LESSONS, puzzleForDay, VAULT, WARMUP } from './vault';
+import { LESSON_MUD, LESSONS, WARMUP } from './lessons';
+import { puzzleForDay, VAULT } from './vault';
 import { analyse } from './rules/solver';
 import { DIRS } from './rules/types';
 
