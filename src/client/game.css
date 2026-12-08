@@ -467,8 +467,16 @@ svg {
 }
 .top .hinted {
   font-style: normal;
-  font-size: 0.8em;
   margin-right: 4px;
+  color: #c98a00;
+}
+/* Inline icon inside a line of text or a button label. */
+svg.ico {
+  width: 1.05em;
+  height: 1.05em;
+  stroke-width: 2.4;
+  vertical-align: -0.17em;
+  margin: 0 0.15em;
 }
 .top .mv {
   font-weight: 700;

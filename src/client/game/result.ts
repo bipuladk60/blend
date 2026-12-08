@@ -36,6 +36,10 @@ export type ResultHandlers = {
   onDay(day: number): void;
 };
 
+/** Small inline icons that sit in a line of text (emoji render differently on every platform). */
+const STOPWATCH = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5" /><path d="M12 13.5V9.5M10 2.5h4M12 2.5V6" /></svg>';
+const BULB = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4" /><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3Z" /></svg>';
+const CHECK = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>';
 const FLAME = '<svg viewBox="0 0 24 24" aria-hidden="true" class="flame"><path d="M12 2.5c.6 3.2 4.8 5.6 4.8 10.2A4.8 4.8 0 0 1 12 17.5a4.8 4.8 0 0 1-4.8-4.8c0-2 1-3.4 2.2-4.6.3 1.7 1.2 2.7 2.4 3 .2-3.2-.4-6 .2-8.6Z"/></svg>';
 const WEEKDAY_INITIALS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 const TOP = 3;
@@ -100,7 +104,7 @@ export function showResult(root: HTMLElement, r: ResultInput, h: ResultHandlers)
   const rank = result.user.rank;
   const movesRows = result.stats.top
     .slice(0, TOP)
-    .map((row, i) => `<li><span class="rk">${i + 1}</span><span class="nm">u/${esc(row.username)}</span><span class="mv">${row.hinted ? '<i class="hinted" title="Used hints">💡</i>' : ''}${row.moves}</span></li>`)
+    .map((row, i) => `<li><span class="rk">${i + 1}</span><span class="nm">u/${esc(row.username)}</span><span class="mv">${row.hinted ? `<i class="hinted" role="img" aria-label="Used hints" title="Used hints">${BULB}</i>` : ''}${row.moves}</span></li>`)
     .join('');
   const fastRows = result.stats.fastest
     .slice(0, TOP)
@@ -123,7 +127,7 @@ export function showResult(root: HTMLElement, r: ResultInput, h: ResultHandlers)
 
   const canRace = r.loggedIn && result.user.canRace;
   // Logged-out players never race; at par they simply play again.
-  const retry = canRace ? 'Race it ⏱' : over > 0 ? 'Try again for par' : !r.loggedIn ? 'Play again' : 'Try again for par';
+  const retry = canRace ? `Race it ${STOPWATCH}` : over > 0 ? 'Try again for par' : !r.loggedIn ? 'Play again' : 'Try again for par';
   // Long subreddit names would be cut off in a half-width button.
   const joinLabel = r.subreddit && r.subreddit.length <= 12 ? `Join r/${esc(r.subreddit)}` : 'Join the sub';
   const join = r.loggedIn && r.subreddit && !r.joined ? `<button class="btn ghost sm" data-join aria-label="Join r/${esc(r.subreddit)} for tomorrow’s Blend">${joinLabel}</button>` : '';
@@ -132,7 +136,7 @@ export function showResult(root: HTMLElement, r: ResultInput, h: ResultHandlers)
     : !r.canComment
       ? `<p class="res-note">Comment from Blend #${r.day}’s post</p>`
       : r.commented
-        ? `<button class="btn ghost" disabled>✓ Already in the comments</button>`
+        ? `<button class="btn ghost" disabled>${CHECK}Already in the comments</button>`
         : `<button class="btn primary" data-comment>Comment my result</button>`;
 
   root.innerHTML = `
@@ -150,7 +154,7 @@ export function showResult(root: HTMLElement, r: ResultInput, h: ResultHandlers)
       <div class="res-board">
         <div class="res-tabs" role="tablist">
           <button role="tab" data-tab="moves" aria-selected="${tab === 'moves'}">Fewest moves</button>
-          <button role="tab" data-tab="fast" aria-selected="${tab === 'fast'}">Fastest ⏱</button>
+          <button role="tab" data-tab="fast" aria-selected="${tab === 'fast'}">Fastest ${STOPWATCH}</button>
         </div>
         <div class="res-list" role="tabpanel">${listHtml(tab)}</div>
       </div>
@@ -193,7 +197,7 @@ export function showResult(root: HTMLElement, r: ResultInput, h: ResultHandlers)
     joinBtn.textContent = 'Joining…';
     h.onJoin()
       .then(() => {
-        joinBtn.textContent = '✓ Joined';
+        joinBtn.innerHTML = `${CHECK}Joined`;
         joinBtn.classList.add('done');
       })
       .catch(() => {
