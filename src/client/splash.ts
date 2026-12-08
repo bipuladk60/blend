@@ -55,6 +55,20 @@ function renderDemo() {
 }
 renderDemo();
 
+// Pause the loop when the card is off screen or the tab is hidden, so a feed of Blend posts stays cheap.
+{
+  const card = $('card');
+  let onScreen = true;
+  const sync = () => card.classList.toggle('idle', !onScreen || document.hidden);
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver((entries) => {
+      onScreen = entries.some((e) => e.isIntersecting);
+      sync();
+    }).observe(card);
+  }
+  document.addEventListener('visibilitychange', sync);
+}
+
 function render(st: StateResponse) {
   const wd = weekdayOf(st.day);
   $('meta').textContent = `#${st.day} · ${WEEKDAY_NAMES[wd]} · ${DIFFICULTY[wd]}`;
