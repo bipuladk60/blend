@@ -78,6 +78,8 @@ const blobs = createMeshBlobs(
       audio.play('merge', { pitch: color === 'M' ? 0.6 : 1 });
       haptic(14);
       if (color === 'M') hintOnce('mud', 'Mud can’t fill anything. Undo!', () => hud.pulseUndo());
+      // In a guided lesson the follow-up instruction replaces the generic toast, so the next step stays on screen.
+      else if (guidedAfterMix) hud.hint(guidedAfterMix, 0);
       else hintOnce('mix', 'Colors mix!');
     },
     drop: (at, color) => {
@@ -104,6 +106,9 @@ function seenHint(key: string): boolean {
     return false;
   }
 }
+/** Set while a guided lesson with an `afterMix` line is on the board. */
+let guidedAfterMix: string | null = null;
+
 function hintOnce(key: string, text: string, also?: () => void, ms = 2200) {
   if (seenHint(key) || stuck) return;
   shownHints.add(key);
@@ -644,10 +649,11 @@ function exitBoard(): Promise<void> {
 }
 
 /** `hintAfter`: an unguided lesson that plays like the daily, offering Hint after this many ms. */
-type Lesson = { puzzle: Puzzle; title: string; teach: string; done: string; hintAfter?: number };
+/** `afterMix`: guided-lesson line that replaces `teach` once a mixed color is on the board. */
+type Lesson = { puzzle: Puzzle; title: string; teach: string; done: string; hintAfter?: number; afterMix?: string };
 const LESSONS: Lesson[] = [
   { puzzle: LESSON_SLIDE, title: 'Lesson 1/5', teach: 'Swipe to slide paint into its ring', done: 'Every ring needs its own color' },
-  { puzzle: WARMUP, title: 'Lesson 2/5', teach: 'Collide red + yellow to make orange', done: 'Mixed! Also: yellow + blue = green, red + blue = purple' },
+  { puzzle: WARMUP, title: 'Lesson 2/5', teach: 'Collide red + yellow to make orange', afterMix: 'Now slide the orange into its ring', done: 'Mixed! Also: yellow + blue = green, red + blue = purple' },
   {
     puzzle: LESSON_STONES,
     title: 'Lesson 3/5',
@@ -702,9 +708,11 @@ function playWarmup(then: () => void, i = 0) {
         }
       : null,
   );
+  guidedAfterMix = null;
   const solved = () => {
     if (left) return;
     left = true;
+    guidedAfterMix = null;
     hud.ghost(null);
     hud.hint(lesson.done, 3200);
     void celebrate()
@@ -720,6 +728,7 @@ function playWarmup(then: () => void, i = 0) {
     stickyTeach = true;
     return;
   }
+  guidedAfterMix = lesson.afterMix ?? null;
   const start = parsePuzzle(lesson.puzzle);
   const path = [stateKey(start)];
   let st = start;
@@ -732,7 +741,10 @@ function playWarmup(then: () => void, i = 0) {
     const next = step >= 0 ? lesson.puzzle.solution[step] : undefined;
     hud.ghost(next ?? null);
     if (step < 0) hud.hint('Not quite. Undo and follow the finger', 0);
-    else if (next) hud.hint(lesson.teach, 0);
+    else if (next) {
+      const mixed = lesson.afterMix && state.blobs.some((bl) => bl.color === 'O' || bl.color === 'G' || bl.color === 'P');
+      hud.hint(mixed ? (lesson.afterMix ?? lesson.teach) : lesson.teach, 0);
+    }
   });
 }
 
