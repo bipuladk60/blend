@@ -25,7 +25,7 @@ export type Stage = {
 };
 
 /** Camera elevation: steeper on tall screens (width-bound, so height is free), lower and more cinematic on wide ones. */
-const tiltFor = (aspect: number) => THREE.MathUtils.degToRad(aspect < 0.8 ? 54 : 42);
+const tiltFor = (aspect: number) => THREE.MathUtils.degToRad(aspect < 0.8 ? 60 : 52);
 
 export function createStage(canvas: HTMLCanvasElement, tier: Tier): Stage {
   const s = tierSettings(tier, window.devicePixelRatio || 1);
