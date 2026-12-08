@@ -46,6 +46,8 @@ npm run check     # type-check, lint and tests
 npm run build     # build client and server
 ```
 
+To try the game locally without Reddit, run `npm run build` and then `npm run harness`, and open the printed address. The harness is a small stand-in server with in-memory data.
+
 Moderators can also create today's post from the subreddit's mod menu: **Post today's Blend**.
 
 ## License
