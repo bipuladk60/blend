@@ -22,6 +22,12 @@ const solves = new Map<string, number>(); // `${user}:${day}` -> first moves
 const fillsFor = new Map<string, Color[]>();
 const hintsFor = new Map<string, number>();
 const seen = new Set<string>();
+const raceStart = new Map<string, number>();
+const bestMs = new Map<string, number>();
+const joined = new Set<string>();
+const parClear = new Set<string>();
+const fastest = (day: number) => [{ username: 'paintpro', ms: 31_400 }, { username: 'mixmaster', ms: 44_900 }, ...[...bestMs].filter(([k]) => k.endsWith(`:${day}`)).map(([, ms]) => ({ username: 'devuser', ms }))].sort((a, b) => a.ms - b.ms).slice(0, 5);
+const readBody = (req: import('node:http').IncomingMessage) => new Promise<Record<string, unknown>>((ok) => { let raw = ''; req.on('data', (c) => (raw += c)); req.on('end', () => ok(JSON.parse(raw || '{}'))); });
 
 function pageParams(referer: string | undefined) {
   const u = new URL(referer ?? 'http://x/');
@@ -36,7 +42,8 @@ createServer((req, res) => {
   };
   const { day: dayParam, user, fresh, commented } = pageParams(req.headers.referer);
   const today = dayNumber(Date.now());
-  const day = dayParam ? Number(dayParam) : today;
+  const asked = Number(url.searchParams.get('day'));
+  const day = asked >= 1 && asked <= today ? asked : dayParam ? Number(dayParam) : today;
 
   if (url.pathname === '/api/state') {
     const key = `${user}:${day}`;
@@ -48,10 +55,13 @@ createServer((req, res) => {
       puzzle: puzzleForDay(day),
       username: user === 'anon' ? null : 'devuser',
       firstTime: first,
-      user: { firstMoves, bestMoves: firstMoves, rank: firstMoves ? 214 : null, fills: fillsFor.get(key) ?? [], commented, hints: hintsFor.get(key) ?? 0 },
+      user: { firstMoves, bestMoves: firstMoves, rank: firstMoves ? 214 : null, fills: fillsFor.get(key) ?? [], commented, hints: hintsFor.get(key) ?? 0, bestMs: bestMs.get(key) ?? null, canRace: parClear.has(key) },
       streak: 4,
-      stats: { solvedCount: 1287, top: [{ username: 'paintpro', moves: puzzleForDay(day).par, hinted: false }, { username: 'mixmaster', moves: puzzleForDay(day).par + 2, hinted: false }, { username: 'quickpeek', moves: puzzleForDay(day).par, hinted: true }] },
+      stats: { solvedCount: 1287, top: [{ username: 'paintpro', moves: puzzleForDay(day).par, hinted: false }, { username: 'mixmaster', moves: puzzleForDay(day).par + 2, hinted: false }, { username: 'quickpeek', moves: puzzleForDay(day).par, hinted: true }], fastest: fastest(day) },
       msUntilNext: msUntilNextDay(Date.now()),
+      joined: joined.has(user),
+      subreddit: 'blend_daily_dev',
+      week: Array.from({ length: Math.min(7, today) }, (_, i) => today - Math.min(7, today) + 1 + i).map((d) => ({ day: d, first: solves.get(`${user}:${d}`) ?? null, par: puzzleForDay(d).par, fills: fillsFor.get(`${user}:${d}`) ?? [] })),
     };
     return json(200, body);
   }
@@ -72,13 +82,36 @@ createServer((req, res) => {
       }
       const first = solves.get(key) ?? r.moves;
       const hints = hintsFor.get(key) ?? 0;
-      const body: SolveResponse = { moves: r.moves, par: p.par, perfect: first === p.par && hints === 0, firstClear, user: { firstMoves: first, bestMoves: Math.min(first, r.moves), rank: 214, fills: fillsFor.get(key) ?? [], commented: false, hints }, streak: 5, stats: { solvedCount: 1288, top: [{ username: 'paintpro', moves: p.par, hinted: false }, { username: 'mixmaster', moves: p.par, hinted: false }, { username: 'devuser', moves: first, hinted: hints > 0 }] } };
+      if (r.moves === p.par && r.hints === 0) parClear.add(key);
+      let raceMs: number | null = null;
+      const started = raceStart.get(key);
+      if (!firstClear && b.race && started != null) {
+        raceStart.delete(key);
+        if (r.moves === p.par && r.hints === 0) {
+          raceMs = Date.now() - started;
+          if (raceMs < (bestMs.get(key) ?? Infinity)) bestMs.set(key, raceMs);
+        }
+      }
+      const body: SolveResponse = { moves: r.moves, par: p.par, perfect: first === p.par && hints === 0, firstClear, user: { firstMoves: first, bestMoves: Math.min(first, r.moves), rank: 214, fills: fillsFor.get(key) ?? [], commented: false, hints, bestMs: bestMs.get(key) ?? null, canRace: parClear.has(key) }, streak: 5, stats: { solvedCount: 1288, top: [{ username: 'paintpro', moves: p.par, hinted: false }, { username: 'mixmaster', moves: p.par, hinted: false }, { username: 'devuser', moves: first, hinted: hints > 0 }], fastest: fastest(b.day) }, raceMs };
       return json(200, body);
     });
     return;
   }
   if (url.pathname === '/api/tutorial-done') {
     seen.add(user);
+    return json(200, { ok: true });
+  }
+  if (url.pathname === '/api/race/start' && req.method === 'POST') {
+    void readBody(req).then((b) => {
+      const key = `${user}:${String(b.day)}`;
+      if (!parClear.has(key)) return json(200, { ok: false });
+      raceStart.set(key, Date.now());
+      return json(200, { ok: true });
+    });
+    return;
+  }
+  if (url.pathname === '/api/join') {
+    joined.add(user);
     return json(200, { ok: true });
   }
   if (url.pathname === '/api/comment') return json(200, { ok: true, commentId: 't1_dev', already: false });

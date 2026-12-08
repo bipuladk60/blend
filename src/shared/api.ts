@@ -4,9 +4,14 @@ import type { Color } from './rules/types';
 
 /** `hinted`: the first clear used at least one hint (ranked after every hint-free clear). */
 export type LeaderRow = { username: string; moves: number; hinted: boolean };
-export type DayStats = { solvedCount: number; top: LeaderRow[] };
-/** `fills`: socket colors in the order the first clear filled them (empty until solved). */
-export type UserDay = { firstMoves: number | null; bestMoves: number | null; rank: number | null; fills: Color[]; commented: boolean; hints: number };
+export type SpeedRow = { username: string; ms: number };
+/** `fastest`: best server-timed par clears from races (replays), fastest first. */
+export type DayStats = { solvedCount: number; top: LeaderRow[]; fastest: SpeedRow[] };
+/** `canRace`: the player has a hint-free par clear of this day, so replays are timed races.
+ * `fills`: socket colors in the order the first clear filled them (empty until solved). */
+export type UserDay = { firstMoves: number | null; bestMoves: number | null; rank: number | null; fills: Color[]; commented: boolean; hints: number; bestMs: number | null; canRace: boolean };
+/** One day in the past-days row; `first` is the player's first-clear moves. */
+export type WeekDay = { day: number; first: number | null; par: number; fills: Color[] };
 
 export type StateResponse = {
   day: number;
@@ -18,9 +23,14 @@ export type StateResponse = {
   streak: number;
   stats: DayStats;
   msUntilNext: number;
+  /** The player joined the subreddit through the app. */
+  joined: boolean;
+  subreddit: string | null;
+  week: WeekDay[];
 };
 
-export type SolveRequest = { day: number; actions: Action[] };
+/** `race`: this solve ends a timed replay started with POST /api/race/start. */
+export type SolveRequest = { day: number; actions: Action[]; race?: boolean };
 export type SolveResponse = {
   moves: number;
   par: number;
@@ -29,6 +39,8 @@ export type SolveResponse = {
   user: UserDay;
   streak: number;
   stats: DayStats;
+  /** The time this clear recorded on the race board, or null if it was not a timed par clear. */
+  raceMs: number | null;
 };
 
 export type CommentRequest = { day: number };

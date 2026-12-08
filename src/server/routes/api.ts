@@ -1,7 +1,7 @@
 import { Hono } from 'hono';
 import { context, reddit } from '@devvit/web/server';
 import type { CommentResponse, ErrorResponse } from '../../shared/api';
-import { claimComment, getState, markTutorialDone, releaseComment, resultComment, submitSolve, type Player } from '../core/game';
+import { claimComment, getState, markJoined, markTutorialDone, releaseComment, resultComment, startRace, submitSolve, type Player } from '../core/game';
 import { postResult, redditComments } from '../core/thread';
 
 export const api = new Hono();
@@ -20,7 +20,9 @@ function postDay(): number | null {
 
 api.get('/state', async (c) => {
   try {
-    return c.json(await getState(await currentPlayer(), postDay(), Date.now()));
+    const asked = Number(c.req.query('day'));
+    const state = await getState(await currentPlayer(), postDay(), Date.now(), Number.isInteger(asked) ? asked : null);
+    return c.json({ ...state, subreddit: context.subredditName ?? null });
   } catch (error) {
     console.error('state failed', error);
     return c.json<ErrorResponse>({ status: 'error', message: 'Could not load today’s puzzle' }, 500);
@@ -37,6 +39,31 @@ api.post('/tutorial-done', async (c) => {
   const { userId } = context;
   if (userId) await markTutorialDone(userId);
   return c.json({ ok: true });
+});
+
+function bodyDay(body: unknown): number | null {
+  return typeof body === 'object' && body !== null && 'day' in body && typeof body.day === 'number' ? body.day : null;
+}
+
+api.post('/race/start', async (c) => {
+  const { userId } = context;
+  const day = bodyDay(await c.req.json().catch(() => null));
+  if (!userId || day == null) return c.json({ ok: false });
+  return c.json({ ok: await startRace(userId, day, Date.now()) });
+});
+
+/** Subscribe the player to this subreddit: only from the explicit Join button. */
+api.post('/join', async (c) => {
+  const { userId } = context;
+  if (!userId) return c.json<ErrorResponse>({ status: 'error', message: 'Log in to join' }, 400);
+  try {
+    await reddit.subscribeToCurrentSubreddit();
+    await markJoined(userId);
+    return c.json({ ok: true });
+  } catch (error) {
+    console.error('join failed', error);
+    return c.json<ErrorResponse>({ status: 'error', message: 'Could not join right now' }, 500);
+  }
 });
 
 api.post('/comment', async (c) => {

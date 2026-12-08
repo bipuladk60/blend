@@ -14,9 +14,9 @@ test('fresh state: first time, nothing solved', async () => {
   expect(s.day).toBe(3);
   expect(s.isToday).toBe(true);
   expect(s.firstTime).toBe(true);
-  expect(s.user).toEqual({ firstMoves: null, bestMoves: null, rank: null, fills: [], commented: false, hints: 0 });
+  expect(s.user).toEqual({ firstMoves: null, bestMoves: null, rank: null, fills: [], commented: false, hints: 0, bestMs: null, canRace: false });
   expect(s.streak).toBe(0);
-  expect(s.stats).toEqual({ solvedCount: 0, top: [] });
+  expect(s.stats).toEqual({ solvedCount: 0, top: [], fastest: [] });
   // A reload mid-tutorial keeps the tutorial; it ends only when the player finishes or skips it.
   expect((await getState(userA, null, at(3))).firstTime).toBe(true);
   await markTutorialDone(userA.userId);
@@ -38,7 +38,7 @@ test('a verified first clear is recorded and ranked', async () => {
   expect(r.firstClear).toBe(true);
   expect(r.user.rank).toBe(1);
   expect(r.streak).toBe(1);
-  expect(r.stats).toEqual({ solvedCount: 1, top: [{ username: 'alice', moves: r.moves, hinted: false }] });
+  expect(r.stats).toEqual({ solvedCount: 1, top: [{ username: 'alice', moves: r.moves, hinted: false }], fastest: [] });
 });
 
 test('a replay with fewer moves updates best but not the leaderboard', async () => {
