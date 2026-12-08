@@ -26,7 +26,11 @@ const raceStart = new Map<string, number>();
 const bestMs = new Map<string, number>();
 const joined = new Set<string>();
 const parClear = new Set<string>();
-const fastest = (day: number) => [{ username: 'paintpro', ms: 31_400 }, { username: 'mixmaster', ms: 44_900 }, ...[...bestMs].filter(([k]) => k.endsWith(`:${day}`)).map(([, ms]) => ({ username: 'devuser', ms }))].sort((a, b) => a.ms - b.ms).slice(0, 5);
+/** HARNESS_SOLO=1 drops the invented other players (for honest demo recordings); HARNESS_NAME sets the player's name. */
+const SOLO = process.env.HARNESS_SOLO === '1';
+const NAME = process.env.HARNESS_NAME ?? 'devuser';
+const others = <T,>(rows: T[]) => (SOLO ? [] : rows);
+const fastest = (day: number) => [...others([{ username: 'paintpro', ms: 31_400 }, { username: 'mixmaster', ms: 44_900 }]), ...[...bestMs].filter(([k]) => k.endsWith(`:${day}`)).map(([, ms]) => ({ username: NAME, ms }))].sort((a, b) => a.ms - b.ms).slice(0, 5);
 const readBody = (req: import('node:http').IncomingMessage) => new Promise<Record<string, unknown>>((ok) => { let raw = ''; req.on('data', (c) => (raw += c)); req.on('end', () => ok(JSON.parse(raw || '{}'))); });
 
 function pageParams(referer: string | undefined) {
@@ -53,11 +57,13 @@ createServer((req, res) => {
       day,
       isToday: day === today,
       puzzle: puzzleForDay(day),
-      username: user === 'anon' ? null : 'devuser',
+      username: user === 'anon' ? null : NAME,
       firstTime: first,
-      user: { firstMoves, bestMoves: firstMoves, rank: firstMoves ? 214 : null, fills: fillsFor.get(key) ?? [], commented, hints: hintsFor.get(key) ?? 0, bestMs: bestMs.get(key) ?? null, canRace: parClear.has(key) },
-      streak: 4,
-      stats: { solvedCount: 1287, top: [{ username: 'paintpro', moves: puzzleForDay(day).par, hinted: false }, { username: 'mixmaster', moves: puzzleForDay(day).par + 2, hinted: false }, { username: 'quickpeek', moves: puzzleForDay(day).par, hinted: true }], fastest: fastest(day) },
+      user: { firstMoves, bestMoves: firstMoves, rank: firstMoves ? (SOLO ? 1 : 214) : null, fills: fillsFor.get(key) ?? [], commented, hints: hintsFor.get(key) ?? 0, bestMs: bestMs.get(key) ?? null, canRace: parClear.has(key) },
+      streak: SOLO ? (firstMoves ? 1 : 0) : 4,
+      stats: SOLO
+        ? { solvedCount: firstMoves ? 1 : 0, top: firstMoves ? [{ username: NAME, moves: firstMoves, hinted: (hintsFor.get(key) ?? 0) > 0 }] : [], fastest: fastest(day) }
+        : { solvedCount: 1287, top: [{ username: 'paintpro', moves: puzzleForDay(day).par, hinted: false }, { username: 'mixmaster', moves: puzzleForDay(day).par + 2, hinted: false }, { username: 'quickpeek', moves: puzzleForDay(day).par, hinted: true }], fastest: fastest(day) },
       msUntilNext: msUntilNextDay(Date.now()),
       joined: joined.has(user),
       subreddit: 'blend_daily_dev',
@@ -92,7 +98,7 @@ createServer((req, res) => {
           if (raceMs < (bestMs.get(key) ?? Infinity)) bestMs.set(key, raceMs);
         }
       }
-      const body: SolveResponse = { moves: r.moves, par: p.par, perfect: first === p.par && hints === 0, firstClear, user: { firstMoves: first, bestMoves: Math.min(first, r.moves), rank: 214, fills: fillsFor.get(key) ?? [], commented: false, hints, bestMs: bestMs.get(key) ?? null, canRace: parClear.has(key) }, streak: 5, stats: { solvedCount: 1288, top: [{ username: 'paintpro', moves: p.par, hinted: false }, { username: 'mixmaster', moves: p.par, hinted: false }, { username: 'devuser', moves: first, hinted: hints > 0 }], fastest: fastest(b.day) }, raceMs };
+      const body: SolveResponse = { moves: r.moves, par: p.par, perfect: first === p.par && hints === 0, firstClear, user: { firstMoves: first, bestMoves: Math.min(first, r.moves), rank: SOLO ? 1 : 214, fills: fillsFor.get(key) ?? [], commented: false, hints, bestMs: bestMs.get(key) ?? null, canRace: parClear.has(key) }, streak: SOLO ? 1 : 5, stats: { solvedCount: SOLO ? 1 : 1288, top: [...others([{ username: 'paintpro', moves: p.par, hinted: false }, { username: 'mixmaster', moves: p.par, hinted: false }]), { username: NAME, moves: first, hinted: hints > 0 }], fastest: fastest(b.day) }, raceMs };
       return json(200, body);
     });
     return;
