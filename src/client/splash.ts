@@ -53,7 +53,8 @@ function render(st: StateResponse) {
       : `You solved #${st.day} in ${st.user.firstMoves}.${todayNote}`;
     play.textContent = 'Play again';
   } else if (!st.isToday) {
-    $('pitch').textContent = `Blend #${st.day} from ${WEEKDAY_NAMES[wd]}.${todayNote}`;
+    // The meta line already names the day, so the pitch only points at today's puzzle.
+    $('pitch').textContent = todayNote ? todayNote.trim() : `Blend #${st.day} from ${WEEKDAY_NAMES[wd]}.`;
   }
   renderTray(st);
 }
