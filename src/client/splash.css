@@ -28,7 +28,7 @@ body {
 .card {
   height: 100%;
   display: grid;
-  grid-template-columns: 1fr minmax(0, 46%);
+  grid-template-columns: 1fr minmax(0, 50%);
   align-items: center;
   gap: 14px;
   padding: 16px 18px;
@@ -42,7 +42,7 @@ body {
 }
 .wordmark {
   margin: 0;
-  font-size: clamp(30px, 9vw, 44px);
+  font-size: clamp(22px, 6vw, 30px);
   font-weight: 800;
   letter-spacing: -0.04em;
   line-height: 1;
@@ -56,6 +56,13 @@ body {
   height: 0.6em;
   flex: none;
 }
+.hook {
+  margin: 0;
+  font-size: clamp(20px, 6.2vw, 30px);
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+}
 .meta {
   margin: 0;
   font-size: 14px;
@@ -64,8 +71,11 @@ body {
 }
 .pitch {
   margin: 0;
-  font-size: 15px;
+  font-size: 14px;
   line-height: 1.35;
+}
+.pitch:empty {
+  display: none;
 }
 .row {
   display: flex;
@@ -87,13 +97,13 @@ body {
   justify-self: start;
   margin-top: 4px;
   font: inherit;
-  font-size: 17px;
-  font-weight: 750;
+  font-size: 18px;
+  font-weight: 800;
   color: #fff;
   border: none;
   border-radius: 999px;
-  min-height: 48px;
-  padding: 0 30px;
+  min-height: 50px;
+  padding: 0 38px;
   background: #1d1b22;
   box-shadow: 0 10px 24px -12px rgba(29, 27, 34, 0.6);
   cursor: pointer;
@@ -104,21 +114,37 @@ body {
 }
 .preview {
   display: grid;
-  place-items: center;
-  perspective: 700px;
+  justify-items: center;
+  align-content: center;
+  gap: 10px;
+  min-width: 0;
 }
-.tray {
-  --w: 5;
+/* The looping demo: 4.8 s, one timeline. 0-12% rest, 12-26% red slides into yellow, 26-36% they mix to orange,
+   44-60% orange drops into its ring, 60-68% the ring fills, hold, then 88-100% reset. */
+.demo {
+  --w: 4;
+  --gap: 5px;
+  --t: 4.8s;
+  position: relative;
   width: 100%;
-  max-width: 230px;
+  max-width: 260px;
+  padding: 8px;
+  border-radius: 18px;
+  background: #f3efe9;
+  box-shadow: 0 1px 0 #fff inset, 0 22px 34px -20px rgba(29, 27, 34, 0.45);
+  transform: perspective(700px) rotateX(24deg);
+}
+.floor,
+.paint {
   display: grid;
   grid-template-columns: repeat(var(--w), 1fr);
-  gap: 4px;
-  padding: 8px;
-  border-radius: 16px;
-  background: #f3efe9;
-  box-shadow: 0 1px 0 #fff inset, 0 18px 30px -18px rgba(29, 27, 34, 0.4);
-  transform: rotateX(28deg);
+  gap: var(--gap);
+}
+.paint {
+  position: absolute;
+  inset: 8px;
+  grid-auto-rows: 1fr;
+  pointer-events: none;
 }
 .c {
   aspect-ratio: 1;
@@ -127,13 +153,15 @@ body {
   display: grid;
   place-items: center;
 }
-.c.stone {
-  background: linear-gradient(160deg, #e3d8cb, #cbbdad);
-  box-shadow: 0 3px 0 #b9a998;
-}
 .c.socket {
   /* Ring with its target color as the floor, matching the 3D board. */
   background: #ebe5dd radial-gradient(circle, color-mix(in srgb, var(--c) 40%, #f3ede4) 0 30%, #f6f1ea 31% 38%, var(--c) 40% 52%, transparent 54%);
+}
+.mv {
+  position: relative;
+  display: grid;
+  place-items: center;
+  animation: var(--t) cubic-bezier(0.5, 0, 0.3, 1) infinite both;
 }
 .blob {
   width: 78%;
@@ -141,6 +169,168 @@ body {
   border-radius: 50%;
   background: radial-gradient(circle at 34% 30%, rgba(255, 255, 255, 0.9) 0 10%, transparent 28%), var(--c);
   box-shadow: inset 0 -4px 6px rgba(0, 0, 0, 0.14), 0 4px 6px -2px rgba(0, 0, 0, 0.25);
+}
+.mv.r {
+  animation-name: slide-r;
+}
+.mv.y {
+  animation-name: hit-y;
+}
+.mv.o {
+  animation-name: mix-o;
+}
+.mv.fill {
+  animation-name: fill;
+}
+.mv.fill .blob {
+  width: 46%;
+  box-shadow: inset 0 -2px 3px rgba(0, 0, 0, 0.16);
+}
+/* One cell is 100% of the blob box plus a gap. */
+@keyframes slide-r {
+  0%, 12% { transform: none; opacity: 1; }
+  25% { transform: translateX(calc(var(--dx) * (100% + var(--gap)) - 62%)) scaleX(1.12) scaleY(0.92); opacity: 1; }
+  29% { transform: translateX(calc(var(--dx) * (100% + var(--gap)) - 40%)) scale(0.7); opacity: 0; }
+  90% { transform: none; opacity: 0; }
+  100% { transform: none; opacity: 1; }
+}
+@keyframes hit-y {
+  0%, 24% { transform: none; opacity: 1; }
+  27% { transform: translateX(10%) scaleX(0.82) scaleY(1.1); opacity: 1; }
+  30% { transform: scale(0.7); opacity: 0; }
+  90% { transform: none; opacity: 0; }
+  100% { transform: none; opacity: 1; }
+}
+@keyframes mix-o {
+  0%, 27% { transform: scale(0.4); opacity: 0; }
+  32% { transform: scale(1.18); opacity: 1; }
+  37%, 48% { transform: none; opacity: 1; }
+  58% { transform: translateY(calc(var(--dy) * (100% + var(--gap)))) scaleY(1.08) scaleX(0.94); opacity: 1; }
+  62% { transform: translateY(calc(var(--dy) * (100% + var(--gap)))) scale(0.55); opacity: 0; }
+  100% { transform: translateY(calc(var(--dy) * (100% + var(--gap)))) scale(0.55); opacity: 0; }
+}
+@keyframes fill {
+  0%, 59% { transform: scale(0); opacity: 0; }
+  64% { transform: scale(1.35); opacity: 1; }
+  68%, 88% { transform: none; opacity: 1; }
+  96%, 100% { transform: none; opacity: 0; }
+}
+/* The mix splashes a few droplets. */
+.drop {
+  position: absolute;
+  left: 44%;
+  top: 44%;
+  z-index: 1;
+  width: 12%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #ff8a1f;
+  animation: drop var(--t) ease-out infinite both;
+}
+@keyframes drop {
+  0%, 27% { transform: rotate(var(--a)) translateY(0) scale(0); opacity: 0; }
+  29% { transform: rotate(var(--a)) translateY(-300%) scale(1); opacity: 1; }
+  40%, 100% { transform: rotate(var(--a)) translateY(-620%) scale(0.3); opacity: 0; }
+}
+/* A swipe cue for each move. */
+.cue {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 44px;
+  height: 44px;
+  margin: -22px 0 0 -22px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba(29, 27, 34, 0.78);
+  color: #fff;
+  opacity: 0;
+  animation: var(--t) ease infinite both;
+}
+.cue svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.cue.right {
+  animation-name: cue-right;
+}
+.cue.down {
+  animation-name: cue-down;
+}
+@keyframes cue-right {
+  0%, 2% { transform: translateX(-18px); opacity: 0; }
+  6% { transform: translateX(-10px); opacity: 1; }
+  12% { transform: translateX(14px); opacity: 1; }
+  16%, 100% { transform: translateX(20px); opacity: 0; }
+}
+@keyframes cue-down {
+  0%, 38% { transform: translateY(-18px); opacity: 0; }
+  42% { transform: translateY(-10px); opacity: 1; }
+  48% { transform: translateY(14px); opacity: 1; }
+  52%, 100% { transform: translateY(20px); opacity: 0; }
+}
+.legend {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--ink-2);
+}
+.legend i {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 30%, rgba(255, 255, 255, 0.85) 0 12%, transparent 32%), var(--c);
+  box-shadow: inset 0 -2px 3px rgba(0, 0, 0, 0.14);
+}
+/* Reduced motion: the solved frame, still. */
+@media (prefers-reduced-motion: reduce) {
+  .mv,
+  .drop,
+  .cue {
+    animation: none;
+  }
+  .mv.r,
+  .mv.y,
+  .mv.o {
+    opacity: 0;
+  }
+  .mv.fill {
+    opacity: 1;
+  }
+}
+/* Tall views (the expanded post): the demo on top, larger, text below. */
+@media (max-aspect-ratio: 4/5) and (min-height: 520px) {
+  .card {
+    grid-template-columns: 1fr;
+    align-content: center;
+    gap: 28px;
+    padding: 24px;
+  }
+  .preview {
+    order: -1;
+  }
+  .demo {
+    max-width: 320px;
+  }
+  .info {
+    justify-items: center;
+    text-align: center;
+  }
+  .play {
+    justify-self: center;
+  }
+  .row {
+    justify-content: center;
+  }
 }
 @media (max-height: 260px) {
   .pitch {

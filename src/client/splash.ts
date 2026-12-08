@@ -1,6 +1,7 @@
 import { requestExpandedMode } from '@devvit/web/client';
 import type { StateResponse } from '../shared/api';
 import { dayNumber, WEEKDAY_NAMES, weekdayOf } from '../shared/day';
+import { DEMO } from '../shared/demo';
 
 const PAINT: Record<string, string> = { R: '#ff3b4e', Y: '#ffc629', B: '#2f6bff', O: '#ff8a1f', G: '#1fc77a', P: '#9a5bff', M: '#7d6654' };
 /** One distinct label per weekday, ramping with PAR_BANDS (Monday par 10-11 up to Sunday par 16-18). */
@@ -18,21 +19,41 @@ function countdown(ms: number): string {
   return h > 0 ? `${h}h ${m}m` : `${m}m`;
 }
 
-function renderTray(st: StateResponse) {
-  const tray = $('tray');
-  const { w, rows } = st.puzzle;
-  tray.style.setProperty('--w', String(w));
-  tray.innerHTML = rows
+/**
+ * The looping demo (see DEMO): the floor is a grid of cells, and the moving paint sits in an overlay grid with the same
+ * tracks, so a blob moves by whole cells. One CSS timeline drives the slide, the mix, the drop and the fill.
+ */
+function renderDemo() {
+  const demo = $('demo');
+  const w = DEMO.rows[0]!.length;
+  const at = (x: number, y: number) => `grid-area:${y + 1}/${x + 1}`;
+  const floor = DEMO.rows
     .join('')
     .split('')
-    .map((ch) => {
-      if (ch === '#') return '<i class="c stone"></i>';
-      if ('rybogp'.includes(ch)) return `<i class="c socket" style="--c:${PAINT[ch.toUpperCase()]}"></i>`;
-      if ('RYBOGPM'.includes(ch)) return `<i class="c"><b class="blob" style="--c:${PAINT[ch]}"></b></i>`;
-      return '<i class="c"></i>';
-    })
+    .map((ch) => ('rybogp'.includes(ch) ? `<i class="c socket" style="--c:${PAINT[ch.toUpperCase()]}"></i>` : '<i class="c"></i>'))
     .join('');
+  const find = (ch: string): [number, number] => {
+    const y = DEMO.rows.findIndex((r) => r.includes(ch));
+    return [DEMO.rows[y]!.indexOf(ch), y];
+  };
+  const [rx, ry] = find('R');
+  const [yx, yy] = find('Y');
+  const [ox, oy] = find('o');
+  const drops = Array.from({ length: 6 }, (_, i) => `<b class="drop" style="--a:${i * 60 + 15}deg"></b>`).join('');
+  demo.style.setProperty('--w', String(w));
+  demo.style.setProperty('--dx', String(yx - rx));
+  demo.style.setProperty('--dy', String(oy - yy));
+  demo.innerHTML = `<div class="floor">${floor}</div>
+    <div class="paint">
+      <span class="mv r" style="${at(rx, ry)}"><b class="blob" style="--c:${PAINT.R}"></b></span>
+      <span class="mv y" style="${at(yx, yy)}"><b class="blob" style="--c:${PAINT.Y}"></b></span>
+      <span class="mv o" style="${at(yx, yy)}"><b class="blob" style="--c:${PAINT.O}"></b>${drops}</span>
+      <span class="mv fill" style="${at(ox, oy)}"><b class="blob" style="--c:${PAINT.O}"></b></span>
+    </div>
+    <span class="cue right"><svg viewBox="0 0 24 24"><path d="M5 12h13M13 6.5 18.5 12 13 17.5" /></svg></span>
+    <span class="cue down"><svg viewBox="0 0 24 24"><path d="M12 5v13M6.5 13 12 18.5 17.5 13" /></svg></span>`;
 }
+renderDemo();
 
 function render(st: StateResponse) {
   const wd = weekdayOf(st.day);
@@ -56,7 +77,6 @@ function render(st: StateResponse) {
     // The meta line already names the day, so the pitch only points at today's puzzle.
     $('pitch').textContent = todayNote ? todayNote.trim() : `Blend #${st.day} from ${WEEKDAY_NAMES[wd]}.`;
   }
-  renderTray(st);
 }
 
 // The whole card opens the game: people tap the board preview. The Play button stays for focus and keyboard;

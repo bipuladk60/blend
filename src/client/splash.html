@@ -11,12 +11,16 @@
     <main class="card" id="card">
       <section class="info">
         <h1 class="wordmark"><svg class="mark" viewBox="0 0 30 20" aria-hidden="true"><defs><clipPath id="mk-a"><circle cx="10" cy="10" r="8.5"/></clipPath></defs><circle cx="10" cy="10" r="8.5" fill="#ff3b4e"/><circle cx="20" cy="10" r="8.5" fill="#2f6bff"/><circle cx="20" cy="10" r="8.5" fill="#9a5bff" clip-path="url(#mk-a)"/></svg>Blend</h1>
-        <p class="meta" id="meta">Daily paint puzzle</p>
-        <p class="pitch" id="pitch">Fill every ring with its color. Swipe to slide the paint; mix to make new colors.</p>
+        <p class="hook">Mix paint.<br />Fill the rings.</p>
+        <p class="meta" id="meta">A new puzzle every day</p>
+        <p class="pitch" id="pitch"></p>
         <div class="row" id="row"></div>
         <button class="play" id="play" type="button">Play</button>
       </section>
-      <section class="preview" aria-hidden="true"><div class="tray" id="tray"></div></section>
+      <section class="preview" aria-hidden="true">
+        <div class="demo" id="demo"></div>
+        <p class="legend"><i style="--c: #ff3b4e"></i>+<i style="--c: #ffc629"></i>=<i style="--c: #ff8a1f"></i></p>
+      </section>
     </main>
     <script type="module" src="splash.ts"></script>
   </body>
