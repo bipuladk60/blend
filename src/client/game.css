@@ -7,7 +7,7 @@
 :root {
   --ink: #1d1b22;
   --ink-2: #6b6672;
-  --ink-3: #a39ea8;
+  --ink-3: #736e7a; /* 4.9:1 on white, 4.6:1 on the list rows (WCAG AA) */
   --paper: #fbf7f2;
   --card: rgba(255, 255, 255, 0.78);
   --line: rgba(29, 27, 34, 0.08);
@@ -468,7 +468,7 @@ svg {
 .top .hinted {
   font-style: normal;
   margin-right: 4px;
-  color: #c98a00;
+  color: #b07800;
 }
 /* Inline icon inside a line of text or a button label. */
 svg.ico {
