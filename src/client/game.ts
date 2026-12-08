@@ -150,6 +150,8 @@ let locked = false;
 /** In a race, Restart starts a fresh race; null outside races. */
 let raceRestart: (() => void) | null = null;
 let raceWatch: ((moves: number) => void) | null = null;
+/** Bumped by every race; a stale count-in or start reply checks it and does nothing. */
+let raceId = 0;
 
 const hud = createHud(hudRoot, {
   onUndo: undo,
@@ -470,7 +472,7 @@ function regionBesideSheet(): Region | null {
   return { left: 0, top: 8, right: w, bottom: Math.max(h * 0.18, sheet.offsetTop - 12) };
 }
 
-function openResult(st: StateResponse, r: SolveResponse, fills: Color[], practice: boolean, reopened = false, race = false) {
+function openResult(st: StateResponse, r: SolveResponse, fills: Color[], practice: boolean, reopened = false, race = false, timerFailed = false) {
   hud.hide();
   closeResult?.();
   // Keep the week row current after a first clear.
@@ -490,6 +492,7 @@ function openResult(st: StateResponse, r: SolveResponse, fills: Color[], practic
       canComment: st.day === postDay,
       practice,
       race,
+      timerFailed,
       reopened,
       msUntilNext: st.msUntilNext,
       subreddit: st.subreddit,
@@ -529,6 +532,7 @@ function showHud() {
 }
 
 function endRace() {
+  raceId++;
   if (raceWatch) hud.hint(null);
   raceRestart = null;
   raceWatch = null;
@@ -538,6 +542,8 @@ function endRace() {
 /** A timed replay: count-in, server-clocked start, a fresh race on Restart, untimed once over par. */
 function playRace(st: StateResponse) {
   endRace();
+  const id = ++raceId;
+  let timerFailed = false;
   hud.hint(null);
   hud.setMode('race');
   locked = true;
@@ -548,7 +554,7 @@ function playRace(st: StateResponse) {
     const start = parsePuzzle(st.puzzle);
     const saved = api.solve({ day: st.day, actions, race: true });
     void Promise.all([saved, celebrate()])
-      .then(([r]) => openResult(st, r, fillOrder(start, actions), true, false, true))
+      .then(([r]) => openResult(st, r, fillOrder(start, actions), true, false, true, timerFailed))
       .catch((e: unknown) => hud.hint(e instanceof Error ? e.message : 'Could not save your result', 4000));
   });
   raceRestart = () => playRace(st);
@@ -558,9 +564,12 @@ function playRace(st: StateResponse) {
       hud.hint('Over par · not timed. Restart to race again', 0);
     }
   };
-  void hud.countIn(reducedMotion()).then(() => {
-    if (raceRestart == null) return;
-    void api.raceStart(st.day).catch(() => {});
+  void hud.countIn(reducedMotion()).then((go) => {
+    if (!go || id !== raceId) return;
+    void api
+      .raceStart(st.day)
+      .then((r) => (timerFailed ||= !r.ok))
+      .catch(() => (timerFailed = true));
     locked = false;
     hud.startClock();
   });

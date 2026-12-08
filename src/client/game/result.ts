@@ -19,6 +19,8 @@ export type ResultInput = {
   practice: boolean;
   /** This result ends a timed race. */
   race: boolean;
+  /** The server never got the race start, so the race could not be timed. */
+  timerFailed?: boolean;
   /** Opened from a saved result: show final numbers, no count-up. */
   reopened: boolean;
   msUntilNext: number;
@@ -61,7 +63,7 @@ function weekRow(r: ResultInput): string {
       const solved = w.first != null;
       const label = `Blend #${w.day}${solved ? `, solved in ${w.first}` : ', not solved yet'}`;
       const cls = ['wk-chip', solved ? 'solved' : '', solved && w.first === w.par ? 'par' : '', w.day === r.day ? 'here' : ''].join(' ');
-      return `<button class="${cls}" data-day="${w.day}" aria-label="${label}"${w.day === r.day ? ' aria-current="true"' : ''} style="--paint:${chipPaint(w.fills)}"><span>${WEEKDAY_INITIALS[(w.day - 1) % 7]}</span></button>`;
+      return `<button class="${cls}" data-day="${w.day}" aria-label="${label}"${w.day === r.day ? ' aria-current="true"' : ''} style="--paint:${chipPaint(w.fills)}" title="#${w.day} · ${WEEKDAY_INITIALS[(w.day - 1) % 7]}"><span>${w.day}</span></button>`;
     })
     .join('');
   return `<div class="week"><span class="wk-l">This week</span><div class="wk">${chips}</div></div>`;
@@ -82,7 +84,7 @@ export function showResult(root: HTMLElement, r: ResultInput, h: ResultHandlers)
     sub = best != null && result.raceMs <= best ? `New best${fastRank ? ` · #${fastRank} fastest today` : ''}` : `Your best is ${fmtClock(best ?? result.raceMs)}`;
   } else if (r.race) {
     headline = 'Not timed';
-    sub = 'Only hint-free clears at par are timed.';
+    sub = r.timerFailed ? 'Couldn’t start the timer. Try another race.' : 'Only hint-free clears at par are timed.';
   } else if (r.practice) {
     headline = over <= 0 ? 'Par!' : 'Practice clear';
     sub = over <= 0 && hints === 0 ? 'Now race it against the clock' : 'Your first clear stays on the board';
@@ -120,7 +122,8 @@ export function showResult(root: HTMLElement, r: ResultInput, h: ResultHandlers)
   const listHtml = (t: 'moves' | 'fast') => `<p class="res-rank">${lists[t].line}</p>${lists[t].rows ? `<ol class="top">${lists[t].rows}</ol>` : `<p class="res-empty">${lists[t].empty}</p>`}`;
 
   const canRace = r.loggedIn && result.user.canRace;
-  const retry = canRace ? 'Race it ⏱' : over > 0 || !result.user.canRace ? 'Try again for par' : 'Play again';
+  // Logged-out players never race; at par they simply play again.
+  const retry = canRace ? 'Race it ⏱' : over > 0 ? 'Try again for par' : !r.loggedIn ? 'Play again' : 'Try again for par';
   // Long subreddit names would be cut off in a half-width button.
   const joinLabel = r.subreddit && r.subreddit.length <= 12 ? `Join r/${esc(r.subreddit)}` : 'Join the sub';
   const join = r.loggedIn && r.subreddit && !r.joined ? `<button class="btn ghost sm" data-join aria-label="Join r/${esc(r.subreddit)} for tomorrow’s Blend">${joinLabel}</button>` : '';

@@ -14,8 +14,8 @@ export type Hud = {
   setTitle(day: number, label: string): void;
   setMuted(m: boolean): void;
   setMode(mode: 'play' | 'practice' | 'race' | 'warmup'): void;
-  /** Big 3-2-1-Go over the board; resolves at Go. Reduced motion: a single Go. */
-  countIn(reduced: boolean): Promise<void>;
+  /** Big 3-2-1-Go over the board; resolves true at Go, or false if a newer count-in or mode change cancelled it. Reduced motion: Ready, then Go. */
+  countIn(reduced: boolean): Promise<boolean>;
   /** Run the race clock from now; `stopClock` freezes it and returns the shown ms. */
   startClock(): void;
   stopClock(): number;
@@ -80,6 +80,17 @@ export function createHud(root: HTMLElement, h: { onUndo(): void; onRestart(): v
   const clockEl = q<HTMLElement>('[data-clock]');
   const countEl = q<HTMLElement>('[data-countin]');
   let clockStart = 0;
+  let countToken = 0;
+  let countTimer = 0;
+  let countDone: ((go: boolean) => void) | null = null;
+  const cancelCount = () => {
+    countToken++;
+    window.clearTimeout(countTimer);
+    countDone?.(false);
+    countDone = null;
+    countEl.classList.remove('beat');
+    countEl.textContent = '';
+  };
   let clockRaf = 0;
   const tickClock = () => {
     clockEl.textContent = fmtClock(performance.now() - clockStart);
@@ -128,27 +139,32 @@ export function createHud(root: HTMLElement, h: { onUndo(): void; onRestart(): v
     },
     setMode(mode) {
       root.dataset.mode = mode;
-      if (mode !== 'race') {
-        cancelAnimationFrame(clockRaf);
-        clockEl.textContent = fmtClock(0);
-      }
+      cancelCount();
+      // A new mode (or a restarted race) always starts from a stopped, zeroed clock.
+      cancelAnimationFrame(clockRaf);
+      clockEl.textContent = fmtClock(0);
     },
     countIn(reduced) {
-      const steps = reduced ? ['Go'] : ['3', '2', '1', 'Go'];
-      return new Promise<void>((done) => {
+      cancelCount();
+      const token = countToken;
+      const steps = reduced ? ['Ready', 'Go'] : ['3', '2', '1', 'Go'];
+      return new Promise<boolean>((done) => {
+        countDone = done;
         let i = 0;
         const show = () => {
+          if (token !== countToken) return;
           countEl.textContent = steps[i] ?? '';
           countEl.classList.remove('beat');
           void countEl.offsetWidth;
           countEl.classList.add('beat');
           if (i === steps.length - 1) {
-            done();
-            window.setTimeout(() => countEl.classList.remove('beat'), 650);
+            countDone = null;
+            done(true);
+            countTimer = window.setTimeout(() => countEl.classList.remove('beat'), 650);
             return;
           }
           i++;
-          window.setTimeout(show, 650);
+          countTimer = window.setTimeout(show, 650);
         };
         show();
       });

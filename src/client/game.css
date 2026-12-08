@@ -560,8 +560,8 @@ svg {
 .week {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 10px;
+  justify-content: center;
+  gap: 12px;
 }
 .wk-l {
   font-size: 13px;
@@ -590,8 +590,18 @@ svg {
 .wk-chip.solved {
   border: none;
   background: var(--paint);
-  color: #fff;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+/* The day number sits on a paper dot so it reads on any paint mix. */
+.wk-chip.solved span {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  margin: auto;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--ink);
+  font-size: 11px;
 }
 .wk-chip.par::after {
   content: '';
