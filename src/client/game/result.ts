@@ -1,6 +1,7 @@
 import { gsap } from 'gsap';
 import type { SolveResponse, WeekDay } from '../../shared/api';
 import { fmtClock } from '../../shared/clock';
+import { dayNav } from '../../shared/daynav';
 import type { Color } from '../../shared/rules/types';
 import { PAINT } from './palette';
 import { reducedMotion } from './motion';
@@ -60,8 +61,21 @@ function chipPaint(fills: Color[]): string {
   return `conic-gradient(${fills.map((c, i) => `${PAINT[c]} ${i * step}% ${(i + 1) * step}%`).join(', ')})`;
 }
 
+const STEP_ICON = {
+  prev: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6 8.5 12l6 6" /></svg>',
+  next: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6" /></svg>',
+};
+
+/** ‹ › steps one day back or forward, so days older than the week row stay reachable. */
+function stepBtn(to: number | null, dir: 'prev' | 'next'): string {
+  const word = dir === 'prev' ? 'Previous' : 'Next';
+  if (to == null) return `<button class="wk-step" disabled aria-label="No ${word.toLowerCase()} Blend">${STEP_ICON[dir]}</button>`;
+  return `<button class="wk-step" data-day="${to}" aria-label="${word} Blend, #${to}" title="Blend #${to}">${STEP_ICON[dir]}</button>`;
+}
+
 function weekRow(r: ResultInput): string {
-  if (r.week.length < 2) return '';
+  const { prev, next } = dayNav(r.day, r.week);
+  if (r.week.length < 2 && prev == null && next == null) return '';
   const chips = r.week
     .map((w) => {
       const solved = w.first != null;
@@ -70,7 +84,7 @@ function weekRow(r: ResultInput): string {
       return `<button class="${cls}" data-day="${w.day}" aria-label="${label}"${w.day === r.day ? ' aria-current="true"' : ''} style="--paint:${chipPaint(w.fills)}" title="#${w.day} · ${WEEKDAY_INITIALS[(w.day - 1) % 7]}"><span>${w.day}</span></button>`;
     })
     .join('');
-  return `<div class="week"><span class="wk-l">This week</span><div class="wk">${chips}</div></div>`;
+  return `<div class="week"><span class="wk-l">This week</span><div class="wk">${stepBtn(prev, 'prev')}${chips}${stepBtn(next, 'next')}</div></div>`;
 }
 
 export function showResult(root: HTMLElement, r: ResultInput, h: ResultHandlers): () => void {

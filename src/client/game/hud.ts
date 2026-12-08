@@ -5,6 +5,9 @@ const ICON = {
   restart: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3" /><path d="M4.5 4.5v4h4" /></svg>',
   sound: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" /><path d="M15.5 9a4 4 0 0 1 0 6" /><path d="M18 6.5a7.5 7.5 0 0 1 0 11" /></svg>',
   bulb: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4" /><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3Z" /></svg>',
+  prev: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6 8.5 12l6 6" /></svg>',
+  next: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6" /></svg>',
+  check: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>',
   muted: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" /><path d="m16 9.5 5 5M21 9.5l-5 5" /></svg>',
 };
 
@@ -12,6 +15,8 @@ export type Hud = {
   setMoves(moves: number): void;
   setPar(par: number): void;
   setTitle(day: number, label: string): void;
+  /** Previous/next day arrows beside the title, and a check when this day is solved; null hides them (lessons, races). */
+  setNav(nav: { prev: number | null; next: number | null; solved: boolean } | null): void;
   setMuted(m: boolean): void;
   setMode(mode: 'play' | 'practice' | 'race' | 'warmup'): void;
   /** Big 3-2-1-Go over the board; resolves true at Go, or false if a newer count-in or mode change cancelled it. Reduced motion: Ready, then Go. */
@@ -36,10 +41,10 @@ export type Hud = {
   ghosting(): boolean;
 };
 
-export function createHud(root: HTMLElement, h: { onUndo(): void; onRestart(): void; onMute(): void; onHint(): void }): Hud {
+export function createHud(root: HTMLElement, h: { onUndo(): void; onRestart(): void; onMute(): void; onHint(): void; onDay(day: number): void }): Hud {
   root.innerHTML = `
     <header class="hud-top">
-      <div class="hud-title"><span class="wordmark"><svg class="mark" viewBox="0 0 30 20" aria-hidden="true"><defs><clipPath id="mk-a"><circle cx="10" cy="10" r="8.5"/></clipPath></defs><circle cx="10" cy="10" r="8.5" fill="#ff3b4e"/><circle cx="20" cy="10" r="8.5" fill="#2f6bff"/><circle cx="20" cy="10" r="8.5" fill="#9a5bff" clip-path="url(#mk-a)"/></svg>Blend</span><span class="hud-day" data-day></span></div>
+      <div class="hud-title"><span class="wordmark"><svg class="mark" viewBox="0 0 30 20" aria-hidden="true"><defs><clipPath id="mk-a"><circle cx="10" cy="10" r="8.5"/></clipPath></defs><circle cx="10" cy="10" r="8.5" fill="#ff3b4e"/><circle cx="20" cy="10" r="8.5" fill="#2f6bff"/><circle cx="20" cy="10" r="8.5" fill="#9a5bff" clip-path="url(#mk-a)"/></svg>Blend</span><span class="hud-nav"><button class="nav-btn" data-prev hidden>${ICON.prev}</button><span class="hud-day" data-day></span><span class="day-done" data-solved hidden aria-label="Solved" role="img">${ICON.check}</span><button class="nav-btn" data-next hidden>${ICON.next}</button></span></div>
       <div class="hud-tools">
         <button class="skip-btn" data-skip hidden aria-label="Skip the tutorial">Skip ›</button>
         <button class="icon-btn" data-mute aria-label="Mute">${ICON.sound}</button>
@@ -73,6 +78,12 @@ export function createHud(root: HTMLElement, h: { onUndo(): void; onRestart(): v
   const moves = q<HTMLElement>('[data-moves]');
   const par = q<HTMLElement>('[data-par]');
   const day = q<HTMLElement>('[data-day]');
+  const prevBtn = q<HTMLButtonElement>('[data-prev]');
+  const nextBtn = q<HTMLButtonElement>('[data-next]');
+  const solvedEl = q<HTMLElement>('[data-solved]');
+  let navTo: { prev: number | null; next: number | null } = { prev: null, next: null };
+  prevBtn.addEventListener('click', () => navTo.prev != null && h.onDay(navTo.prev));
+  nextBtn.addEventListener('click', () => navTo.next != null && h.onDay(navTo.next));
   const mute = q<HTMLButtonElement>('[data-mute]');
   const hintEl = q<HTMLElement>('[data-hint]');
   const goal = q<HTMLElement>('[data-goal]');
@@ -136,6 +147,19 @@ export function createHud(root: HTMLElement, h: { onUndo(): void; onRestart(): v
     },
     setPar: (n) => (par.textContent = String(n)),
     setTitle: (n, label) => (day.textContent = n > 0 ? `#${n} · ${label}` : label),
+    setNav(nav) {
+      navTo = { prev: nav?.prev ?? null, next: nav?.next ?? null };
+      for (const [btn, to, word] of [
+        [prevBtn, navTo.prev, 'Previous'],
+        [nextBtn, navTo.next, 'Next'],
+      ] as const) {
+        btn.hidden = nav == null;
+        btn.disabled = to == null;
+        btn.setAttribute('aria-label', to == null ? `No ${word.toLowerCase()} Blend` : `${word} Blend, #${to}`);
+        btn.title = to == null ? '' : `Blend #${to}`;
+      }
+      solvedEl.hidden = !nav?.solved;
+    },
     setMuted(m) {
       mute.innerHTML = m ? ICON.muted : ICON.sound;
       mute.setAttribute('aria-label', m ? 'Unmute' : 'Mute');

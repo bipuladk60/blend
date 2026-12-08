@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { WEEKDAY_NAMES, weekdayOf } from '../shared/day';
+import { dayNav } from '../shared/daynav';
 import { parsePuzzle, type Puzzle } from '../shared/puzzle';
 import type { Action } from '../shared/rules/replay';
 import type { SolveResponse, StateResponse } from '../shared/api';
@@ -161,6 +162,7 @@ let raceId = 0;
 
 const hud = createHud(hudRoot, {
   onUndo: undo,
+  onDay: (day) => goToDay(day),
   onHint: () => void useHint(),
   onRestart: () => {
     undoTipPending = false;
@@ -516,18 +518,28 @@ function openResult(st: StateResponse, r: SolveResponse, fills: Color[], practic
           st.joined = true;
           next.joined = true;
         }),
-      onDay: (day) => {
-        void api
-          .state(day)
-          .then((s) => {
-            showHud();
-            playDaily({ ...s, joined: next.joined || s.joined });
-          })
-          .catch(() => hud.hint('Could not load that day', 3000));
-      },
+      onDay: (day) => goToDay(day, next.joined),
     },
   );
   frameBoard(regionBesideSheet(), reopened);
+}
+
+/** Bumped by every day switch, so only the newest of several quick taps loads. */
+let dayReq = 0;
+
+/** Load another day's board, from the week row or the ‹ › arrows. The server clamps days to 1..today. */
+function goToDay(day: number, joined = state?.joined ?? false) {
+  const id = ++dayReq;
+  void api
+    .state(day)
+    .then((s) => {
+      if (id !== dayReq) return;
+      showHud();
+      playDaily({ ...s, joined: joined || s.joined });
+    })
+    .catch(() => {
+      if (id === dayReq) hud.hint('Could not load that day', 3000);
+    });
 }
 
 function showHud() {
@@ -552,6 +564,7 @@ function playRace(st: StateResponse) {
   let timerFailed = false;
   hud.hint(null);
   hud.setMode('race');
+  hud.setNav(null);
   locked = true;
   let overPar = false;
   load(st.puzzle, (actions) => {
@@ -586,6 +599,8 @@ function playDaily(st: StateResponse, replay = false) {
   endRace();
   state = st;
   hud.setTitle(st.day, WEEKDAY_NAMES[weekdayOf(st.day)]);
+  // Bounded by the server's week (ends on today), not the device clock.
+  hud.setNav({ ...dayNav(st.day, st.week), solved: st.user.firstMoves != null });
   const first = st.user.firstMoves;
   if (replay && st.username != null && st.user.canRace) {
     playRace(st);
@@ -595,9 +610,13 @@ function playDaily(st: StateResponse, replay = false) {
   hud.setMode(practice ? 'practice' : 'play');
   load(st.puzzle, (actions) => {
     const start = parsePuzzle(st.puzzle);
+    // A ‹ › tap during the celebration loads another day; this day's result must not open over it.
+    const req = dayReq;
     const saved = api.solve({ day: st.day, actions });
     void Promise.all([saved, celebrate()])
-      .then(([r]) => openResult(st, r, practice ? fillOrder(start, actions) : r.user.fills, practice || !r.firstClear))
+      .then(([r]) => {
+        if (req === dayReq) openResult(st, r, practice ? fillOrder(start, actions) : r.user.fills, practice || !r.firstClear);
+      })
       .catch((e: unknown) => hud.hint(e instanceof Error ? e.message : 'Could not save your result', 4000));
   });
   if (first == null || replay) {
@@ -697,6 +716,7 @@ function playWarmup(then: () => void, i = 0) {
     return;
   }
   hud.setMode('warmup');
+  hud.setNav(null);
   hud.setTitle(0, lesson.title);
   let left = false;
   hud.showSkip(

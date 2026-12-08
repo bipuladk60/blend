@@ -103,6 +103,69 @@ body {
   font-weight: 600;
   color: var(--ink-2);
 }
+/* Step between days: ‹ #2 · Tuesday ✓ › */
+.hud-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  align-self: center;
+}
+.nav-btn {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+}
+.nav-btn[hidden],
+.day-done[hidden] {
+  display: none;
+}
+.nav-btn svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.nav-btn:not(:disabled):hover {
+  background: var(--card);
+}
+.nav-btn:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 1px;
+}
+.nav-btn:disabled {
+  color: var(--ink-3);
+  opacity: 0.45;
+  cursor: default;
+}
+.day-done {
+  display: inline-grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  margin-left: 4px;
+  border-radius: 999px;
+  background: #2e9d5b;
+  color: #fff;
+}
+.day-done svg {
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
 .hud-score {
   justify-self: center;
   display: flex;
@@ -594,6 +657,31 @@ svg.ico {
   font-weight: 800;
   cursor: pointer;
   padding: 0;
+}
+.wk-step {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+}
+.wk-step svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.wk-step:disabled {
+  opacity: 0.3;
+  cursor: default;
 }
 .wk-chip.solved {
   border: none;
