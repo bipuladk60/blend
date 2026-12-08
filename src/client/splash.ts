@@ -53,7 +53,9 @@ function render(st: StateResponse) {
   renderTray(st);
 }
 
-$('play').addEventListener('click', (e) => requestExpandedMode(e, 'game'));
+// The whole card opens the game: people tap the board preview. The Play button stays for focus and keyboard;
+// its click bubbles up here, so there is one handler and it is always a user gesture.
+$('card').addEventListener('click', (e) => requestExpandedMode(e, 'game'));
 
 fetch('/api/state')
   .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
