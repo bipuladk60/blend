@@ -1,3 +1,5 @@
+import { fmtClock } from '../../shared/clock';
+
 const ICON = {
   undo: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7 4.5 11.5 9 16" /><path d="M5 11.5h9.5a5 5 0 0 1 0 10H12" /></svg>',
   restart: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3" /><path d="M4.5 4.5v4h4" /></svg>',
@@ -11,7 +13,12 @@ export type Hud = {
   setPar(par: number): void;
   setTitle(day: number, label: string): void;
   setMuted(m: boolean): void;
-  setMode(mode: 'play' | 'practice' | 'warmup'): void;
+  setMode(mode: 'play' | 'practice' | 'race' | 'warmup'): void;
+  /** Big 3-2-1-Go over the board; resolves at Go. Reduced motion: a single Go. */
+  countIn(reduced: boolean): Promise<void>;
+  /** Run the race clock from now; `stopClock` freezes it and returns the shown ms. */
+  startClock(): void;
+  stopClock(): number;
   hint(text: string | null, ms?: number): void;
   pulseUndo(): void;
   /** The dead-end card in the middle of the screen. It never blocks Undo or Restart. */
@@ -41,7 +48,9 @@ export function createHud(root: HTMLElement, h: { onUndo(): void; onRestart(): v
     <div class="hud-score" aria-live="polite">
       <span class="moves" data-moves>0</span>
       <span class="par">par <b data-par>0</b></span>
+      <span class="clock" data-clock>0:00.0</span>
     </div>
+    <div class="countin" data-countin aria-live="assertive"></div>
     <div class="goal" data-goal aria-label="Rings filled"></div>
     <p class="hint" data-hint role="status"></p>
     <div class="deadend" data-deadend role="alert" aria-live="assertive">
@@ -68,6 +77,14 @@ export function createHud(root: HTMLElement, h: { onUndo(): void; onRestart(): v
   const goal = q<HTMLElement>('[data-goal]');
   const ghostEl = q<HTMLElement>('[data-ghost]');
   const deadEl = q<HTMLElement>('[data-deadend]');
+  const clockEl = q<HTMLElement>('[data-clock]');
+  const countEl = q<HTMLElement>('[data-countin]');
+  let clockStart = 0;
+  let clockRaf = 0;
+  const tickClock = () => {
+    clockEl.textContent = fmtClock(performance.now() - clockStart);
+    clockRaf = requestAnimationFrame(tickClock);
+  };
   const undo = q<HTMLButtonElement>('[data-undo]');
   undo.addEventListener('click', h.onUndo);
   const restart = q<HTMLButtonElement>('[data-restart]');
@@ -111,6 +128,41 @@ export function createHud(root: HTMLElement, h: { onUndo(): void; onRestart(): v
     },
     setMode(mode) {
       root.dataset.mode = mode;
+      if (mode !== 'race') {
+        cancelAnimationFrame(clockRaf);
+        clockEl.textContent = fmtClock(0);
+      }
+    },
+    countIn(reduced) {
+      const steps = reduced ? ['Go'] : ['3', '2', '1', 'Go'];
+      return new Promise<void>((done) => {
+        let i = 0;
+        const show = () => {
+          countEl.textContent = steps[i] ?? '';
+          countEl.classList.remove('beat');
+          void countEl.offsetWidth;
+          countEl.classList.add('beat');
+          if (i === steps.length - 1) {
+            done();
+            window.setTimeout(() => countEl.classList.remove('beat'), 650);
+            return;
+          }
+          i++;
+          window.setTimeout(show, 650);
+        };
+        show();
+      });
+    },
+    startClock() {
+      cancelAnimationFrame(clockRaf);
+      clockStart = performance.now();
+      tickClock();
+    },
+    stopClock() {
+      cancelAnimationFrame(clockRaf);
+      const ms = performance.now() - clockStart;
+      clockEl.textContent = fmtClock(ms);
+      return ms;
     },
     hint(text, ms = 2200) {
       window.clearTimeout(hintTimer);

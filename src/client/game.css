@@ -137,6 +137,54 @@ body {
 .hud[data-mode='practice'] .par::after {
   content: ' · practice';
 }
+.clock {
+  display: none;
+  font-size: 15px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: #fff;
+  background: var(--ink);
+  border-radius: 999px;
+  padding: 3px 10px;
+  align-self: center;
+}
+.hud[data-mode='race'] .clock {
+  display: inline-block;
+}
+.countin {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  font-size: 120px;
+  font-weight: 800;
+  letter-spacing: -0.05em;
+  color: var(--ink);
+  opacity: 0;
+  z-index: 4;
+  text-shadow: 0 10px 40px rgba(255, 255, 255, 0.9);
+}
+.countin.beat {
+  animation: beat 0.65s cubic-bezier(0.2, 1.2, 0.4, 1) both;
+}
+@keyframes beat {
+  0% {
+    opacity: 0;
+    transform: scale(1.5);
+  }
+  25% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+}
 .hint {
   justify-self: center;
   align-self: end;
@@ -456,6 +504,106 @@ svg {
   color: var(--ink);
   background: #f1ece6;
 }
+.res-head h2.time {
+  font-variant-numeric: tabular-nums;
+}
+.res-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: #f1ece6;
+  border-radius: 999px;
+  padding: 3px;
+  margin-bottom: 8px;
+}
+.res-tabs button {
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  min-height: 34px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink-2);
+  cursor: pointer;
+}
+.res-tabs button[aria-selected='true'] {
+  background: #fff;
+  color: var(--ink);
+  box-shadow: 0 2px 6px -2px rgba(29, 27, 34, 0.2);
+}
+.res-empty {
+  margin: 6px 0 0;
+  text-align: center;
+  font-size: 14px;
+  color: var(--ink-3);
+}
+.res-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.res-row.one {
+  grid-template-columns: 1fr;
+}
+.btn.sm {
+  min-height: 44px;
+  font-size: 15px;
+  padding: 0 10px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.btn.ghost.done {
+  color: #138a52;
+  background: #e3f6ec;
+}
+.week {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.wk-l {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+.wk {
+  display: flex;
+  gap: 6px;
+}
+.wk-chip {
+  position: relative;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 2px dashed #d8d1c9;
+  background: transparent;
+  color: var(--ink-2);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  padding: 0;
+}
+.wk-chip.solved {
+  border: none;
+  background: var(--paint);
+  color: #fff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+.wk-chip.par::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 2px solid #ffc21a;
+}
+.wk-chip.here {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
 .res-note {
   margin: 0;
   text-align: center;
@@ -472,7 +620,7 @@ svg {
   color: var(--ink);
   font-variant-numeric: tabular-nums;
 }
-@media (max-height: 700px) {
+@media (max-height: 760px) {
   .top li:nth-child(n + 3) {
     display: none;
   }
@@ -593,7 +741,7 @@ svg {
   line-height: 1.35;
   opacity: 0.85;
 }
-.ghost {
+.hud .ghost {
   position: fixed;
   left: 50%;
   top: 50%;
@@ -603,10 +751,10 @@ svg {
   opacity: 0;
   transition: opacity 0.3s;
 }
-.ghost.show {
+.hud .ghost.show {
   opacity: 1;
 }
-.ghost span {
+.hud .ghost span {
   position: absolute;
   left: -26px;
   top: -26px;
@@ -618,10 +766,10 @@ svg {
   box-shadow: 0 6px 18px rgba(29, 27, 34, 0.25);
   animation: ghost-x 1.5s cubic-bezier(0.45, 0, 0.25, 1) infinite;
 }
-.ghost.right span { --dx: 1; --dy: 0; }
-.ghost.left span { --dx: -1; --dy: 0; }
-.ghost.down span { --dx: 0; --dy: 1; }
-.ghost.up span { --dx: 0; --dy: -1; }
+.hud .ghost.right span { --dx: 1; --dy: 0; }
+.hud .ghost.left span { --dx: -1; --dy: 0; }
+.hud .ghost.down span { --dx: 0; --dy: 1; }
+.hud .ghost.up span { --dx: 0; --dy: -1; }
 @keyframes ghost-x {
   0% { transform: translate(calc(var(--dx) * -70px), calc(var(--dy) * -70px)) scale(0.8); opacity: 0; }
   20% { opacity: 1; transform: translate(calc(var(--dx) * -70px), calc(var(--dy) * -70px)) scale(1); }
@@ -629,5 +777,5 @@ svg {
   100% { opacity: 0; transform: translate(calc(var(--dx) * 70px), calc(var(--dy) * 70px)) scale(0.9); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .ghost span { animation-duration: 2.4s; }
+  .hud .ghost span { animation-duration: 2.4s; }
 }

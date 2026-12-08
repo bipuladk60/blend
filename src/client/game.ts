@@ -143,6 +143,13 @@ applyTier(stage.tier);
 let muted = false;
 let controller: Controller | null = null;
 let state: StateResponse | null = null;
+/** The day of the post this view was opened from; comments only post for it. */
+let postDay = 0;
+/** Swipes are ignored while true (the race count-in). */
+let locked = false;
+/** In a race, Restart starts a fresh race; null outside races. */
+let raceRestart: (() => void) | null = null;
+let raceWatch: ((moves: number) => void) | null = null;
 
 const hud = createHud(hudRoot, {
   onUndo: undo,
@@ -151,6 +158,10 @@ const hud = createHud(hudRoot, {
     undoTipPending = false;
     hud.deadEnd(false);
     stuck = false;
+    if (raceRestart) {
+      raceRestart();
+      return;
+    }
     controller?.restart();
   },
   onMute: () => {
@@ -353,6 +364,7 @@ function load(p: Puzzle, onSolved: (actions: Action[], moves: number) => void, o
     onSolved,
     onChange: (m) => {
       hud.setMoves(m);
+      raceWatch?.(m);
       updateGoal();
       if (controller) onMove?.(controller.state);
       if (watchStuck && controller) {
@@ -395,13 +407,19 @@ async function celebrate() {
 }
 
 attachInput(canvas, {
-  onDir: (d) => controller?.swipe(d),
+  onDir: (d) => {
+    if (!locked) controller?.swipe(d);
+  },
   onUndo: undo,
   onHint: () => void useHint(),
   onRestart: () => {
     undoTipPending = false;
     hud.deadEnd(false);
     stuck = false;
+    if (raceRestart) {
+      raceRestart();
+      return;
+    }
     controller?.restart();
   },
 });
@@ -452,9 +470,13 @@ function regionBesideSheet(): Region | null {
   return { left: 0, top: 8, right: w, bottom: Math.max(h * 0.18, sheet.offsetTop - 12) };
 }
 
-function openResult(st: StateResponse, r: SolveResponse, fills: Color[], practice: boolean, reopened = false) {
+function openResult(st: StateResponse, r: SolveResponse, fills: Color[], practice: boolean, reopened = false, race = false) {
   hud.hide();
   closeResult?.();
+  // Keep the week row current after a first clear.
+  const week = st.week.map((w) => (w.day === st.day && w.first == null && r.user.firstMoves != null ? { ...w, first: r.user.firstMoves, fills: r.user.fills } : w));
+  const next: StateResponse = { ...st, user: r.user, week };
+  state = next;
   closeResult = showResult(
     resultRoot,
     {
@@ -463,29 +485,97 @@ function openResult(st: StateResponse, r: SolveResponse, fills: Color[], practic
       result: r,
       fills,
       loggedIn: st.username != null,
+      username: st.username,
       commented: r.user.commented,
+      canComment: st.day === postDay,
       practice,
+      race,
       reopened,
       msUntilNext: st.msUntilNext,
+      subreddit: st.subreddit,
+      joined: st.joined,
+      week,
     },
     {
       onComment: () => api.comment(st.day).then((c) => c.already),
       onRetry: () => {
-        closeResult?.();
-        closeResult = null;
-        hudRoot.classList.remove('hidden');
-        hudRoot.inert = false;
-        playDaily({ ...st, user: r.user }, true);
+        showHud();
+        playDaily(next, true);
+      },
+      onJoin: () =>
+        api.join().then(() => {
+          st.joined = true;
+          next.joined = true;
+        }),
+      onDay: (day) => {
+        void api
+          .state(day)
+          .then((s) => {
+            showHud();
+            playDaily({ ...s, joined: next.joined || s.joined });
+          })
+          .catch(() => hud.hint('Could not load that day', 3000));
       },
     },
   );
   frameBoard(regionBesideSheet(), reopened);
 }
 
-/** A solved day reopens on the player's recorded result; `replay` starts a practice board instead. */
+function showHud() {
+  closeResult?.();
+  closeResult = null;
+  hudRoot.classList.remove('hidden');
+  hudRoot.inert = false;
+}
+
+function endRace() {
+  if (raceWatch) hud.hint(null);
+  raceRestart = null;
+  raceWatch = null;
+  locked = false;
+}
+
+/** A timed replay: count-in, server-clocked start, a fresh race on Restart, untimed once over par. */
+function playRace(st: StateResponse) {
+  endRace();
+  hud.hint(null);
+  hud.setMode('race');
+  locked = true;
+  let overPar = false;
+  load(st.puzzle, (actions) => {
+    hud.stopClock();
+    endRace();
+    const start = parsePuzzle(st.puzzle);
+    const saved = api.solve({ day: st.day, actions, race: true });
+    void Promise.all([saved, celebrate()])
+      .then(([r]) => openResult(st, r, fillOrder(start, actions), true, false, true))
+      .catch((e: unknown) => hud.hint(e instanceof Error ? e.message : 'Could not save your result', 4000));
+  });
+  raceRestart = () => playRace(st);
+  raceWatch = (m) => {
+    if (!overPar && m > st.puzzle.par) {
+      overPar = true;
+      hud.hint('Over par · not timed. Restart to race again', 0);
+    }
+  };
+  void hud.countIn(reducedMotion()).then(() => {
+    if (raceRestart == null) return;
+    void api.raceStart(st.day).catch(() => {});
+    locked = false;
+    hud.startClock();
+  });
+}
+
+/** A solved day reopens on the player's recorded result; `replay` starts a race (or practice) board instead. */
 function playDaily(st: StateResponse, replay = false) {
+  endRace();
+  state = st;
   hud.setTitle(st.day, WEEKDAY_NAMES[weekdayOf(st.day)]);
   const first = st.user.firstMoves;
+  if (replay && st.username != null && st.user.canRace) {
+    playRace(st);
+    return;
+  }
   const practice = first != null;
   hud.setMode(practice ? 'practice' : 'play');
   load(st.puzzle, (actions) => {
@@ -508,6 +598,7 @@ function playDaily(st: StateResponse, replay = false) {
       user: st.user,
       streak: st.streak,
       stats: st.stats,
+      raceMs: null,
     };
     // Show the board as the player left it: every socket filled, the paint used up.
     const start = parsePuzzle(st.puzzle);
@@ -734,6 +825,7 @@ Promise.all([api.state(), loadProps()])
   .then(async ([st, loaded]) => {
     props = loaded;
     state = st;
+    postDay = st.day;
     const warm = st.firstTime || params.has('warmup');
     if (warm) playWarmup(() => playDaily(st));
     else playDaily(st);

@@ -15,8 +15,10 @@ async function call<T>(path: string, init?: RequestInit): Promise<T> {
 }
 
 export const api = {
-  state: () => call<StateResponse>('/api/state'),
+  state: (day?: number) => call<StateResponse>(day ? `/api/state?day=${day}` : '/api/state'),
   solve: (req: SolveRequest) => call<SolveResponse>('/api/solve', { method: 'POST', body: JSON.stringify(req) }),
   tutorialDone: () => call<{ ok: true }>('/api/tutorial-done', { method: 'POST' }),
+  raceStart: (day: number) => call<{ ok: boolean }>('/api/race/start', { method: 'POST', body: JSON.stringify({ day }) }),
+  join: () => call<{ ok: true }>('/api/join', { method: 'POST' }),
   comment: (day: number) => call<CommentResponse>('/api/comment', { method: 'POST', body: JSON.stringify({ day }) }),
 };
