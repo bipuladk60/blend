@@ -102,6 +102,12 @@ body {
   font-size: 14px;
   font-weight: 600;
   color: var(--ink-2);
+  white-space: nowrap;
+}
+@media (max-width: 420px) {
+  .wd-rest {
+    display: none;
+  }
 }
 /* Step between days: ‹ #2 · Tuesday ✓ › */
 .hud-nav {
@@ -630,9 +636,9 @@ svg.ico {
 }
 .week {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 12px;
+  gap: 6px;
 }
 .wk-l {
   font-size: 13px;
@@ -642,7 +648,8 @@ svg.ico {
 }
 .wk {
   display: flex;
-  gap: 6px;
+  align-items: center;
+  gap: 4px;
 }
 .wk-chip {
   position: relative;
@@ -661,7 +668,7 @@ svg.ico {
 .wk-step {
   display: grid;
   place-items: center;
-  width: 32px;
+  width: 30px;
   height: 32px;
   padding: 0;
   border: 0;

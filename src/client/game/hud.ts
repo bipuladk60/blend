@@ -44,7 +44,7 @@ export type Hud = {
 export function createHud(root: HTMLElement, h: { onUndo(): void; onRestart(): void; onMute(): void; onHint(): void; onDay(day: number): void }): Hud {
   root.innerHTML = `
     <header class="hud-top">
-      <div class="hud-title"><span class="wordmark"><svg class="mark" viewBox="0 0 30 20" aria-hidden="true"><defs><clipPath id="mk-a"><circle cx="10" cy="10" r="8.5"/></clipPath></defs><circle cx="10" cy="10" r="8.5" fill="#ff3b4e"/><circle cx="20" cy="10" r="8.5" fill="#2f6bff"/><circle cx="20" cy="10" r="8.5" fill="#9a5bff" clip-path="url(#mk-a)"/></svg>Blend</span><span class="hud-nav"><button class="nav-btn" data-prev hidden>${ICON.prev}</button><span class="hud-day" data-day></span><span class="day-done" data-solved hidden aria-label="Solved" role="img">${ICON.check}</span><button class="nav-btn" data-next hidden>${ICON.next}</button></span></div>
+      <div class="hud-title"><span class="wordmark"><svg class="mark" viewBox="0 0 30 20" aria-hidden="true"><defs><clipPath id="mk-a"><circle cx="10" cy="10" r="8.5"/></clipPath></defs><circle cx="10" cy="10" r="8.5" fill="#ff3b4e"/><circle cx="20" cy="10" r="8.5" fill="#2f6bff"/><circle cx="20" cy="10" r="8.5" fill="#9a5bff" clip-path="url(#mk-a)"/></svg>Blend</span><span class="hud-nav"><button class="nav-btn" data-prev hidden>${ICON.prev}</button><span class="hud-day" data-day aria-live="polite"></span><span class="day-done" data-solved hidden aria-label="Solved" role="img">${ICON.check}</span><button class="nav-btn" data-next hidden>${ICON.next}</button></span></div>
       <div class="hud-tools">
         <button class="skip-btn" data-skip hidden aria-label="Skip the tutorial">Skip ›</button>
         <button class="icon-btn" data-mute aria-label="Mute">${ICON.sound}</button>
@@ -146,7 +146,11 @@ export function createHud(root: HTMLElement, h: { onUndo(): void; onRestart(): v
       moves.classList.add('tick');
     },
     setPar: (n) => (par.textContent = String(n)),
-    setTitle: (n, label) => (day.textContent = n > 0 ? `#${n} · ${label}` : label),
+    setTitle(n, label) {
+      // Narrow phones show "#12 · Wed"; the rest of the weekday hides in CSS.
+      if (n > 0) day.innerHTML = `#${n} · ${label.slice(0, 3)}<span class="wd-rest">${label.slice(3)}</span>`;
+      else day.textContent = label;
+    },
     setNav(nav) {
       navTo = { prev: nav?.prev ?? null, next: nav?.next ?? null };
       for (const [btn, to, word] of [

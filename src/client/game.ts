@@ -510,6 +510,7 @@ function openResult(st: StateResponse, r: SolveResponse, fills: Color[], practic
     {
       onComment: () => api.comment(st.day).then((c) => c.already),
       onRetry: () => {
+        dayReq++; // a day still loading must not replace the race
         showHud();
         playDaily(next, true);
       },
@@ -610,14 +611,19 @@ function playDaily(st: StateResponse, replay = false) {
   hud.setMode(practice ? 'practice' : 'play');
   load(st.puzzle, (actions) => {
     const start = parsePuzzle(st.puzzle);
-    // A ‹ › tap during the celebration loads another day; this day's result must not open over it.
-    const req = dayReq;
+    // A solve wins over any day still loading, and the arrows hide until its result card opens.
+    const req = ++dayReq;
+    hud.setNav(null);
     const saved = api.solve({ day: st.day, actions });
     void Promise.all([saved, celebrate()])
       .then(([r]) => {
         if (req === dayReq) openResult(st, r, practice ? fillOrder(start, actions) : r.user.fills, practice || !r.firstClear);
       })
-      .catch((e: unknown) => hud.hint(e instanceof Error ? e.message : 'Could not save your result', 4000));
+      .catch((e: unknown) => {
+        if (req !== dayReq) return;
+        hud.setNav({ ...dayNav(st.day, st.week), solved: st.user.firstMoves != null });
+        hud.hint(e instanceof Error ? e.message : 'Could not save your result', 4000);
+      });
   });
   if (first == null || replay) {
     const rings = st.puzzle.rows.join('').replace(/[^rybogp]/g, '').length;
