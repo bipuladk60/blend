@@ -982,3 +982,19 @@ svg.ico {
   white-space: nowrap;
   border: 0;
 }
+/* Narrow phones (360 px and under): the stamp sheet's wider padding and bolder labels left "Try again for par"
+   cut off, so the sheet gives back some side padding and the half-width labels shrink a step. */
+@media (max-width: 380px) {
+  .sheet {
+    padding-left: calc(var(--pitch) + 7px);
+    padding-right: calc(var(--pitch) + 7px);
+  }
+  .btn.sm {
+    font-size: 14px;
+    font-weight: 750;
+    padding: 0 4px;
+  }
+  .res-row {
+    gap: 6px;
+  }
+}
