@@ -7,6 +7,10 @@
 :root {
   --ink: #1d1b22;
   --ink-2: #6b6672;
+  --paper: #f7f0e4;
+  --stamp: #fffdf8;
+  /* Paper grain: a tiled fractal-noise speck, inline so the card needs no extra request. */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .24 0 0 0 0 .16 0 0 0 .16 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   --font: 'Nunito', ui-rounded, 'SF Pro Rounded', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 }
 * {
@@ -29,9 +33,10 @@ body {
   color: var(--ink);
   -webkit-font-smoothing: antialiased;
   background:
-    radial-gradient(90% 80% at 100% 0%, #f2e8fb 0%, rgba(242, 232, 251, 0) 60%),
-    radial-gradient(80% 80% at 0% 100%, #fdeee0 0%, rgba(253, 238, 224, 0) 60%),
-    #fbf7f2;
+    var(--grain),
+    radial-gradient(90% 80% at 100% 0%, #f6e6d8 0%, rgba(246, 230, 216, 0) 60%),
+    radial-gradient(80% 80% at 0% 100%, #efe6f6 0%, rgba(239, 230, 246, 0) 60%),
+    var(--paper);
 }
 .card {
   height: 100%;
@@ -55,6 +60,7 @@ body {
   letter-spacing: -0.04em;
   line-height: 1;
   color: var(--ink);
+  text-shadow: 2px 2px 0 rgba(47, 107, 255, 0.35);
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -70,6 +76,9 @@ body {
   font-weight: 800;
   line-height: 1.08;
   letter-spacing: -0.02em;
+  font-weight: 900;
+  /* Two-plate print slightly out of register. */
+  text-shadow: 2.5px 2px 0 rgba(255, 59, 78, 0.42);
 }
 .meta {
   margin: 0;
@@ -95,14 +104,16 @@ body {
 }
 .chip {
   font-size: 13px;
-  font-weight: 650;
-  padding: 5px 10px;
-  border-radius: 999px;
-  background: rgba(29, 27, 34, 0.06);
+  font-weight: 750;
+  padding: 4px 9px;
+  border-radius: 6px;
+  border: 1.5px dashed rgba(29, 27, 34, 0.38);
+  background: rgba(255, 253, 248, 0.7);
 }
 .chip.streak {
+  border: 1.5px solid #e2690f;
   background: #fff1e4;
-  color: #c4580a;
+  color: #b84f06;
 }
 .play {
   justify-self: start;
@@ -111,18 +122,20 @@ body {
   font-size: 18px;
   font-weight: 800;
   color: #fff;
-  border: none;
-  border-radius: 999px;
+  border: 2px solid var(--ink);
+  border-radius: 12px;
   min-height: 50px;
   padding: 0 clamp(22px, 6vw, 38px);
   white-space: nowrap;
-  background: #1d1b22;
-  box-shadow: 0 10px 24px -12px rgba(29, 27, 34, 0.6);
+  background: var(--ink);
+  /* A hard offset print shadow; pressing the button stamps it down onto it. */
+  box-shadow: 4px 4px 0 #ff3b4e;
   cursor: pointer;
-  transition: transform 0.18s cubic-bezier(0.2, 1.4, 0.4, 1);
+  transition: transform 0.12s ease-out, box-shadow 0.12s ease-out;
 }
 .play:active {
-  transform: scale(0.96);
+  transform: translate(4px, 4px);
+  box-shadow: 0 0 0 #ff3b4e;
 }
 .preview {
   display: grid;
@@ -139,12 +152,57 @@ body {
   --t: 4.8s;
   position: relative;
   width: 100%;
-  max-width: 260px;
-  padding: 8px;
-  border-radius: 18px;
-  background: #f3efe9;
-  box-shadow: 0 1px 0 #fff inset, 0 22px 34px -20px rgba(29, 27, 34, 0.45);
-  transform: perspective(700px) rotateX(24deg);
+  padding: 7px;
+  border-radius: 6px;
+  background: #f3ede4;
+  box-shadow: inset 0 0 0 1.5px rgba(29, 27, 34, 0.18);
+}
+/* The demo board is a postage stamp: perforated edge, white stamp paper, a hard offset print shadow, set down by hand. */
+.post {
+  position: relative;
+  width: 100%;
+  max-width: 250px;
+}
+.stamp {
+  --hole: 4.5px;
+  --pitch: 13px;
+  transform: rotate(-2.5deg);
+  filter: drop-shadow(4px 5px 0 rgba(47, 107, 255, 0.3)) drop-shadow(0 10px 14px rgba(29, 27, 34, 0.16));
+}
+.stamp-paper {
+  position: relative;
+  display: grid;
+  gap: 8px;
+  padding: calc(var(--pitch) + 3px);
+  padding-bottom: calc(var(--pitch) - 2px);
+  background: var(--grain), var(--stamp);
+  -webkit-mask:
+    radial-gradient(circle, transparent var(--hole), #000 calc(var(--hole) + 0.5px)) round calc(var(--pitch) / -2) calc(var(--pitch) / -2) / var(--pitch) var(--pitch),
+    linear-gradient(#000 0 0) no-repeat calc(var(--pitch) / 2) calc(var(--pitch) / 2) / calc(100% - var(--pitch)) calc(100% - var(--pitch));
+  mask:
+    radial-gradient(circle, transparent var(--hole), #000 calc(var(--hole) + 0.5px)) round calc(var(--pitch) / -2) calc(var(--pitch) / -2) / var(--pitch) var(--pitch),
+    linear-gradient(#000 0 0) no-repeat calc(var(--pitch) / 2) calc(var(--pitch) / 2) / calc(100% - var(--pitch)) calc(100% - var(--pitch));
+}
+/* The printed frame line inside the perforation. */
+.stamp-paper::before {
+  content: '';
+  position: absolute;
+  inset: calc(var(--pitch) - 1px);
+  border: 1.5px solid rgba(29, 27, 34, 0.55);
+  border-radius: 3px;
+  pointer-events: none;
+}
+/* A cancellation mark over the stamp's corner, inked by hand (SVG wobble filter). */
+.postmark {
+  position: absolute;
+  top: -4%;
+  right: -3%;
+  width: 40%;
+  max-width: 120px;
+  color: rgba(29, 27, 34, 0.48);
+  transform: rotate(-14deg);
+  pointer-events: none;
+  mix-blend-mode: multiply;
 }
 .floor,
 .paint {
@@ -309,12 +367,20 @@ body {
 }
 .legend {
   margin: 0;
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  gap: 6px;
-  font-size: 15px;
-  font-weight: 800;
-  color: var(--ink-2);
+  gap: 5px;
+  font-size: 14px;
+  font-weight: 900;
+  color: var(--ink);
+}
+.denom {
+  margin-left: auto;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #ff3b4e;
 }
 .legend i {
   width: 16px;
@@ -351,8 +417,8 @@ body {
   .preview {
     order: -1;
   }
-  .demo {
-    max-width: 320px;
+  .post {
+    max-width: 300px;
   }
   .info {
     justify-items: center;
