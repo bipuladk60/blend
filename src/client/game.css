@@ -52,10 +52,19 @@ body {
   position: fixed;
   inset: 0;
   background:
-    radial-gradient(120% 70% at 50% 8%, #ffffff 0%, rgba(255, 255, 255, 0) 60%),
+    var(--grain),
+    radial-gradient(120% 70% at 50% 8%, #fffdf8 0%, rgba(255, 253, 248, 0) 60%),
     radial-gradient(90% 60% at 85% 100%, #f1e6fb 0%, rgba(241, 230, 251, 0) 70%),
     radial-gradient(90% 60% at 10% 95%, #fdeee0 0%, rgba(253, 238, 224, 0) 70%),
-    linear-gradient(180deg, #fbf7f2 0%, #f3edf3 100%);
+    linear-gradient(180deg, #f9f2e7 0%, #f3edf3 100%);
+}
+/* A printed frame line around the play area, behind the transparent canvas, so it costs nothing per frame. */
+.backdrop::after {
+  content: '';
+  position: absolute;
+  inset: calc(8px + var(--safe-top)) 8px calc(8px + var(--safe-bottom));
+  border: 1.5px solid rgba(29, 27, 34, 0.22);
+  border-radius: 6px;
 }
 
 #stage {
@@ -98,6 +107,7 @@ body {
   font-weight: 800;
   letter-spacing: -0.03em;
   color: var(--ink);
+  text-shadow: 1.5px 1.5px 0 rgba(47, 107, 255, 0.35);
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -194,6 +204,7 @@ body {
   letter-spacing: -0.04em;
   font-variant-numeric: tabular-nums;
   line-height: 1;
+  text-shadow: 2px 2px 0 rgba(255, 59, 78, 0.32);
 }
 .moves.tick {
   animation: tick 0.32s cubic-bezier(0.2, 1.6, 0.4, 1);
@@ -222,7 +233,7 @@ body {
   font-variant-numeric: tabular-nums;
   color: #fff;
   background: var(--ink);
-  border-radius: 999px;
+  border-radius: 6px;
   padding: 3px 10px;
   align-self: center;
 }
@@ -268,7 +279,8 @@ body {
   align-self: end;
   margin: 0 0 14px;
   padding: 10px 16px;
-  border-radius: 999px;
+  border-radius: 10px;
+  box-shadow: 3px 3px 0 var(--red);
   background: var(--ink);
   color: #fff;
   font-size: 15px;
@@ -289,20 +301,22 @@ body {
   gap: 12px;
 }
 .pill-btn,
-.icon-btn {
+.icon-btn,
+.skip-btn {
   font: inherit;
   color: var(--ink);
-  border: 1px solid var(--line);
-  background: var(--card);
-  -webkit-backdrop-filter: blur(16px) saturate(1.4);
-  backdrop-filter: blur(16px) saturate(1.4);
-  box-shadow: 0 1px 2px rgba(29, 27, 34, 0.06), 0 8px 24px -12px rgba(29, 27, 34, 0.18);
+  border: 2px solid var(--ink);
+  background: var(--stamp);
+  /* Print buttons: a hard offset shadow, and pressing stamps the button down onto it. */
+  box-shadow: 3px 3px 0 rgba(29, 27, 34, 0.85);
   cursor: pointer;
-  transition: transform 0.18s cubic-bezier(0.2, 1.4, 0.4, 1);
+  transition: transform 0.12s ease-out, box-shadow 0.12s ease-out;
 }
 .pill-btn:active,
-.icon-btn:active {
-  transform: scale(0.94);
+.icon-btn:active,
+.skip-btn:active {
+  transform: translate(3px, 3px);
+  box-shadow: 0 0 0 rgba(29, 27, 34, 0.85);
 }
 .pill-btn {
   display: inline-flex;
@@ -310,14 +324,14 @@ body {
   gap: 8px;
   min-height: 48px;
   padding: 0 20px 0 16px;
-  border-radius: 999px;
+  border-radius: 12px;
   font-size: 16px;
-  font-weight: 650;
+  font-weight: 750;
 }
 .icon-btn {
   width: 44px;
   height: 44px;
-  border-radius: 50%;
+  border-radius: 12px;
   display: grid;
   place-items: center;
 }
@@ -342,15 +356,10 @@ svg {
   white-space: nowrap;
   font: inherit;
   font-size: 14px;
-  font-weight: 650;
-  color: var(--ink);
+  font-weight: 750;
   min-height: 36px;
   padding: 0 14px;
-  border: 0;
-  border-radius: 999px;
-  background: var(--card);
-  box-shadow: 0 1px 2px rgba(29, 27, 34, 0.06), 0 8px 24px -12px rgba(29, 27, 34, 0.18);
-  cursor: pointer;
+  border-radius: 10px;
 }
 .skip-btn[hidden] {
   display: none;
@@ -431,7 +440,7 @@ svg {
   padding: 0 12px calc(12px + var(--safe-bottom));
   z-index: 5;
   /* The mask clips the sheet's own shadow, so the offset print shadow lives on this wrapper. */
-  filter: drop-shadow(5px 6px 0 rgba(47, 107, 255, 0.28)) drop-shadow(0 18px 30px rgba(29, 27, 34, 0.22));
+  filter: drop-shadow(0 0 1px rgba(29, 27, 34, 0.35)) drop-shadow(5px 6px 0 rgba(47, 107, 255, 0.28)) drop-shadow(0 18px 30px rgba(29, 27, 34, 0.22));
 }
 .sheet {
   width: min(440px, 100%);
@@ -458,11 +467,11 @@ svg {
 .sheet::after {
   content: '';
   position: absolute;
-  top: 8px;
-  right: 6px;
-  width: 96px;
-  height: 64px;
-  opacity: 0.42;
+  top: 10px;
+  right: 2px;
+  width: 84px;
+  height: 56px;
+  opacity: 0.36;
   transform: rotate(-12deg);
   pointer-events: none;
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 80'%3E%3Cfilter id='w' x='-10%25' y='-10%25' width='120%25' height='120%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.06' numOctaves='2' seed='7'/%3E%3CfeDisplacementMap in='SourceGraphic' scale='2.6'/%3E%3C/filter%3E%3Cg filter='url(%23w)' fill='none' stroke='%231d1b22'%3E%3Ccircle cx='40' cy='40' r='27' stroke-width='2.2'/%3E%3Ccircle cx='40' cy='40' r='15' stroke-width='1.4'/%3E%3Cpath d='M70 30c8-5 14 5 22 0s14 5 22 0M71 40c8-5 14 5 22 0s14 5 22 0M70 50c8-5 14 5 22 0s14 5 22 0' stroke-width='2.4' stroke-linecap='round'/%3E%3C/g%3E%3C/svg%3E") no-repeat center / contain;
@@ -551,7 +560,7 @@ svg {
   grid-template-columns: 24px 1fr auto;
   align-items: center;
   padding: 6px 10px;
-  border-radius: 12px;
+  border-radius: 6px;
   font-size: 15px;
 }
 .top li:nth-child(odd) {
@@ -780,7 +789,7 @@ svg.ico {
   }
   .sheet {
     gap: 10px;
-    padding: 16px 18px 14px;
+    padding: calc(var(--pitch) + 9px) calc(var(--pitch) + 9px) calc(var(--pitch) + 6px);
   }
   .res-head h2 {
     font-size: 28px;
