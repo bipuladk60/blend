@@ -47,49 +47,49 @@
       </section>
       <section class="preview" aria-hidden="true">
         <div class="post">
-        <div class="stamp">
-          <div class="stamp-paper">
-            <div class="demo" id="demo"></div>
-            <p class="legend">
-              <i style="--c: #ff3b4e"></i>+<i style="--c: #ffc629"></i>=<i
-                style="--c: #ff8a1f"
-              ></i
-              ><span class="denom">Daily</span>
-            </p>
+          <div class="stamp">
+            <div class="stamp-paper">
+              <div class="demo" id="demo"></div>
+              <p class="legend">
+                <i style="--c: #ff3b4e"></i>+<i style="--c: #ffc629"></i>=<i
+                  style="--c: #ff8a1f"
+                ></i
+                ><span class="denom">Daily</span>
+              </p>
+            </div>
           </div>
-        </div>
-        <svg class="postmark" viewBox="0 0 120 80" aria-hidden="true">
-          <defs>
-            <filter id="wobble" x="-10%" y="-10%" width="120%" height="120%">
-              <feTurbulence
-                type="fractalNoise"
-                baseFrequency="0.06"
-                numOctaves="2"
-                seed="7"
+          <svg class="postmark" viewBox="0 0 120 80" aria-hidden="true">
+            <defs>
+              <filter id="wobble" x="-10%" y="-10%" width="120%" height="120%">
+                <feTurbulence
+                  type="fractalNoise"
+                  baseFrequency="0.06"
+                  numOctaves="2"
+                  seed="7"
+                />
+                <feDisplacementMap in="SourceGraphic" scale="2.6" />
+              </filter>
+              <path id="pm-arc" d="M20 40a20 20 0 1 1 40 0a20 20 0 1 1 -40 0" />
+            </defs>
+            <g filter="url(#wobble)" fill="none" stroke="currentColor">
+              <circle cx="40" cy="40" r="27" stroke-width="2.2" />
+              <circle cx="40" cy="40" r="15" stroke-width="1.4" />
+              <path
+                d="M70 30c8-5 14 5 22 0s14 5 22 0M71 40c8-5 14 5 22 0s14 5 22 0M70 50c8-5 14 5 22 0s14 5 22 0"
+                stroke-width="2.4"
+                stroke-linecap="round"
               />
-              <feDisplacementMap in="SourceGraphic" scale="2.6" />
-            </filter>
-            <path id="pm-arc" d="M20 40a20 20 0 1 1 40 0a20 20 0 1 1 -40 0" />
-          </defs>
-          <g filter="url(#wobble)" fill="none" stroke="currentColor">
-            <circle cx="40" cy="40" r="27" stroke-width="2.2" />
-            <circle cx="40" cy="40" r="15" stroke-width="1.4" />
-            <path
-              d="M70 30c8-5 14 5 22 0s14 5 22 0M71 40c8-5 14 5 22 0s14 5 22 0M70 50c8-5 14 5 22 0s14 5 22 0"
-              stroke-width="2.4"
-              stroke-linecap="round"
-            />
-            <text
-              font-size="7.4"
-              font-weight="900"
-              letter-spacing="1.6"
-              fill="currentColor"
-              stroke="none"
-            >
-              <textPath href="#pm-arc">BLEND · PAINT · POST ·</textPath>
-            </text>
-          </g>
-        </svg>
+              <text
+                font-size="7.4"
+                font-weight="900"
+                letter-spacing="1.6"
+                fill="currentColor"
+                stroke="none"
+              >
+                <textPath href="#pm-arc">BLEND · PAINT · POST ·</textPath>
+              </text>
+            </g>
+          </svg>
         </div>
       </section>
     </main>

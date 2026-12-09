@@ -73,12 +73,11 @@ body {
 .hook {
   margin: 0;
   font-size: clamp(20px, 6.2vw, 30px);
-  font-weight: 800;
   line-height: 1.08;
   letter-spacing: -0.02em;
   font-weight: 900;
   /* Two-plate print slightly out of register. */
-  text-shadow: 2.5px 2px 0 rgba(255, 59, 78, 0.42);
+  text-shadow: 1.5px 1.5px 0 rgba(255, 59, 78, 0.3);
 }
 .meta {
   margin: 0;
