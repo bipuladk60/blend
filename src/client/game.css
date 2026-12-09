@@ -14,6 +14,15 @@
   --red: #ff3b4e;
   --yellow: #ffc629;
   --blue: #2f6bff;
+  --stamp: #fffdf8;
+  /* Paper grain: a tiled fractal-noise speck, inline so it needs no extra request. */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .24 0 0 0 0 .16 0 0 0 .16 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  /* A perforated stamp edge: round-repeated holes, kept only in the outer band. */
+  --hole: 5px;
+  --pitch: 14px;
+  --perf:
+    radial-gradient(circle, transparent var(--hole), #000 calc(var(--hole) + 0.5px)) round calc(var(--pitch) / -2) calc(var(--pitch) / -2) / var(--pitch) var(--pitch),
+    linear-gradient(#000 0 0) no-repeat calc(var(--pitch) / 2) calc(var(--pitch) / 2) / calc(100% - var(--pitch)) calc(100% - var(--pitch));
   --font: 'Nunito', ui-rounded, 'SF Pro Rounded', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
@@ -421,20 +430,42 @@ svg {
   justify-content: center;
   padding: 0 12px calc(12px + var(--safe-bottom));
   z-index: 5;
+  /* The mask clips the sheet's own shadow, so the offset print shadow lives on this wrapper. */
+  filter: drop-shadow(5px 6px 0 rgba(47, 107, 255, 0.28)) drop-shadow(0 18px 30px rgba(29, 27, 34, 0.22));
 }
 .sheet {
   width: min(440px, 100%);
   max-height: calc(100% - 24px - var(--safe-top));
   overflow: hidden;
-  background: rgba(255, 255, 255, 0.92);
-  -webkit-backdrop-filter: blur(24px) saturate(1.6);
-  backdrop-filter: blur(24px) saturate(1.6);
-  border: 1px solid var(--line);
-  border-radius: 32px;
-  padding: 24px 22px 18px;
-  box-shadow: 0 30px 80px -30px rgba(29, 27, 34, 0.35), 0 2px 6px rgba(29, 27, 34, 0.06);
+  position: relative;
+  background: var(--grain), var(--stamp);
+  padding: 30px 30px 26px;
+  -webkit-mask: var(--perf);
+  mask: var(--perf);
   display: grid;
   gap: 16px;
+}
+/* The printed frame line inside the perforation. */
+.sheet::before {
+  content: '';
+  position: absolute;
+  inset: calc(var(--pitch) - 1px);
+  border: 1.5px solid rgba(29, 27, 34, 0.5);
+  border-radius: 4px;
+  pointer-events: none;
+}
+/* A hand-inked postmark over the top corner. */
+.sheet::after {
+  content: '';
+  position: absolute;
+  top: 8px;
+  right: 6px;
+  width: 96px;
+  height: 64px;
+  opacity: 0.42;
+  transform: rotate(-12deg);
+  pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 80'%3E%3Cfilter id='w' x='-10%25' y='-10%25' width='120%25' height='120%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.06' numOctaves='2' seed='7'/%3E%3CfeDisplacementMap in='SourceGraphic' scale='2.6'/%3E%3C/filter%3E%3Cg filter='url(%23w)' fill='none' stroke='%231d1b22'%3E%3Ccircle cx='40' cy='40' r='27' stroke-width='2.2'/%3E%3Ccircle cx='40' cy='40' r='15' stroke-width='1.4'/%3E%3Cpath d='M70 30c8-5 14 5 22 0s14 5 22 0M71 40c8-5 14 5 22 0s14 5 22 0M70 50c8-5 14 5 22 0s14 5 22 0' stroke-width='2.4' stroke-linecap='round'/%3E%3C/g%3E%3C/svg%3E") no-repeat center / contain;
 }
 .res-head {
   text-align: center;
@@ -455,8 +486,10 @@ svg {
 .res-head h2 {
   margin: 0;
   font-size: 34px;
-  font-weight: 800;
+  font-weight: 900;
   letter-spacing: -0.035em;
+  /* Two-plate print slightly out of register. */
+  text-shadow: 1.5px 1.5px 0 rgba(255, 59, 78, 0.3);
 }
 .res-sub {
   margin: 4px 0 0;
@@ -467,8 +500,9 @@ svg {
 .res-stats {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  background: #f6f2ed;
-  border-radius: 20px;
+  background: rgba(243, 237, 228, 0.7);
+  border: 1.5px dashed rgba(29, 27, 34, 0.3);
+  border-radius: 8px;
   padding: 12px 6px;
 }
 .stat {
@@ -558,28 +592,32 @@ svg.ico {
 .btn {
   font: inherit;
   min-height: 52px;
-  border-radius: 999px;
-  border: none;
+  border-radius: 12px;
+  border: 2px solid var(--ink);
   font-size: 17px;
-  font-weight: 700;
+  font-weight: 800;
   cursor: pointer;
-  transition: transform 0.18s cubic-bezier(0.2, 1.4, 0.4, 1), background 0.2s;
+  /* A hard offset print shadow; pressing stamps the button down onto it. */
+  box-shadow: 3px 3px 0 var(--shadow, rgba(29, 27, 34, 0.85));
+  transition: transform 0.12s ease-out, box-shadow 0.12s ease-out, background 0.2s;
 }
 .btn:active {
-  transform: scale(0.97);
+  transform: translate(3px, 3px);
+  box-shadow: 0 0 0 var(--shadow, rgba(29, 27, 34, 0.85));
 }
 .btn.primary {
+  --shadow: var(--red);
   color: #fff;
-  background: #1d1b22;
-  box-shadow: 0 10px 24px -12px rgba(29, 27, 34, 0.6);
+  background: var(--ink);
 }
 .btn.primary.done {
+  --shadow: #138a52;
+  border-color: #138a52;
   background: #1fc77a;
-  box-shadow: none;
 }
 .btn.ghost {
   color: var(--ink);
-  background: #f1ece6;
+  background: var(--stamp);
 }
 .res-head h2.time {
   font-variant-numeric: tabular-nums;
@@ -587,8 +625,9 @@ svg.ico {
 .res-tabs {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  background: #f1ece6;
-  border-radius: 999px;
+  background: rgba(243, 237, 228, 0.8);
+  border: 1.5px solid rgba(29, 27, 34, 0.25);
+  border-radius: 10px;
   padding: 3px;
   margin-bottom: 8px;
 }
@@ -598,7 +637,7 @@ svg.ico {
   font-weight: 700;
   min-height: 34px;
   border: none;
-  border-radius: 999px;
+  border-radius: 7px;
   background: transparent;
   color: var(--ink-2);
   cursor: pointer;
@@ -631,7 +670,9 @@ svg.ico {
   white-space: nowrap;
 }
 .btn.ghost.done {
+  --shadow: #138a52;
   color: #138a52;
+  border-color: #138a52;
   background: #e3f6ec;
 }
 .week {
